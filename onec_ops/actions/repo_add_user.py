@@ -62,8 +62,7 @@ class RepoAddUserAction(Action):
         """Собирает команду ConfigurationRepositoryAddUser."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/ConfigurationRepositoryF",
             storage_location(ns.storage),

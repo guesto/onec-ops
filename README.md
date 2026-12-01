@@ -15,7 +15,8 @@ CLI-утилита и Agent Skill для автоматизации пакетн
 
 Реализовано:
 - Кроссплатформенный запуск 1С (Linux DISPLAY / xvfb-run, Windows).
-- `create-ib --type file` — создание файловой ИБ.
+- `create-ib --type file|server` — создание файловой или клиент-серверной ИБ.
+- Клиент-серверные ИБ во всех командах: `--ib сервер/имя` или `--ib 'Srvr=…;Ref=…;'`.
 - `dump-config` / `load-config` — выгрузка и загрузка конфигурации в XML, в том числе частичная.
 - `check-modules` / `check-config` — проверка модулей и конфигурации.
 - `dump-cf` / `load-cf` — конфигурация `.cf` и расширения `.cfe` с `--extension`.
@@ -104,6 +105,20 @@ CLI-утилита и Agent Skill для автоматизации пакетн
 В неинтерактивной среде (CI, Docker) используйте явный флаг `--yes`:
 
     onec-ops create-ib --type file --path /path/to/ib --force --yes
+
+### Клиент-серверная ИБ
+
+Во всех командах `--ib` принимает серверную ИБ как `сервер/имя` или строку
+соединения `Srvr=…;Ref=…;` (1С запускается с `/S`):
+
+    onec-ops dump-config --ib localhost/onec_srv --to /path/to/xml
+    onec-ops dump-config --ib 'Srvr=srv1c:1541;Ref=onec_srv;' --to /path/to/xml
+
+Создание серверной ИБ (база данных в СУБД должна существовать, или добавьте
+`--create-db`; пароль можно передать в `ONEC_OPS_DB_PASSWORD`):
+
+    onec-ops create-ib --type server --server localhost --ref test_srv \
+      --db-server localhost --db-user postgres --create-db
 
 ### Выгрузка конфигурации в XML
 
@@ -357,7 +372,8 @@ Dry-run проверяет ИБ и пути, показывает команду
 
 Все команды поддерживают:
 
-    --ib PATH              Существующая файловая ИБ (для всех команд, кроме create-ib)
+    --ib IB                Существующая ИБ (для всех команд, кроме create-ib):
+                           каталог файловой ИБ, сервер/имя или Srvr=…;Ref=…;
     --ib-user NAME         Пользователь ИБ (/N) для всех команд с --ib
     --ib-password PWD      Пароль пользователя ИБ (/P)
     --os-auth              Аутентификация ОС (/WA+), экспериментально

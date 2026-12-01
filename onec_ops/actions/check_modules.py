@@ -63,8 +63,7 @@ class _CheckAction(Action):
         modes = ns.modes or tuple(CHECK_MODES)
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             *self.check_args,
             *(switch for mode, switch in CHECK_MODES.items() if mode in modes),

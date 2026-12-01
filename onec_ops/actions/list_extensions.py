@@ -34,8 +34,7 @@ class ListExtensionsAction(Action):
         """Собирает команду DumpDBCfgList."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DumpDBCfgList",
             "-AllExtensions",

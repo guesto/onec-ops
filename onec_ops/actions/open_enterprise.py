@@ -62,7 +62,7 @@ class OpenEnterpriseAction(Action):
 
     def build_1c_args(self, ns: argparse.Namespace, ctx: RunContext) -> list[str]:
         """Собирает интерактивную команду 1С."""
-        args = ["ENTERPRISE", "/F", str(ns.ib)]
+        args = ["ENTERPRISE", *self.ib_args(ns)]
         if ns.execute:
             args += ["/Execute", str(Path(ns.execute).resolve())]
         if ns.c:

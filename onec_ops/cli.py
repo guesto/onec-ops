@@ -14,6 +14,7 @@ from onec_ops.actions import get_actions
 from onec_ops.actions.base import Action
 from onec_ops.lib.config import default_config_path, describe_config, load_config, resolve_platform
 from onec_ops.lib.exceptions import OneCFailed, OneCOpsError, PlatformNotFound
+from onec_ops.lib.infobase import IB_HELP, Infobase, ib_arg
 from onec_ops.lib.logging_setup import setup_logging
 from onec_ops.lib.platform_check import check_environment
 from onec_ops.lib.runner import RunContext, run_1c
@@ -22,9 +23,17 @@ logger = logging.getLogger(__name__)
 _LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
 
 
+def _ib_type(value: str) -> Infobase:
+    """Тип argparse для --ib: ошибка разбора — ошибка использования, код 2."""
+    try:
+        return ib_arg(value)
+    except OneCOpsError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
 def _add_common_arguments(parser: argparse.ArgumentParser) -> None:
     """Добавляет общие параметры CLI."""
-    parser.add_argument("--ib", type=Path, default=argparse.SUPPRESS, help="Путь к файловой ИБ")
+    parser.add_argument("--ib", type=_ib_type, default=argparse.SUPPRESS, help=IB_HELP)
     parser.add_argument("--ib-user", default=argparse.SUPPRESS, help="Пользователь ИБ (/N)")
     parser.add_argument(
         "--ib-password", default=argparse.SUPPRESS, help="Пароль пользователя ИБ (/P)"

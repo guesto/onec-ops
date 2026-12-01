@@ -47,8 +47,7 @@ class UpdateDbAction(Action):
         """Собирает команду UpdateDBCfg."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/UpdateDBCfg",
             *extension_target_args(ns),

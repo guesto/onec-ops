@@ -52,8 +52,7 @@ class RestoreDtAction(Action):
         """Собирает команду RestoreIB."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/RestoreIB",
             str(Path(ns.from_).resolve()),

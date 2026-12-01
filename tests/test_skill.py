@@ -48,11 +48,7 @@ def test_frontmatter_description():
     description = _frontmatter()["description"]
     assert description
     assert len(description) <= 1024
-    lowered = description.lower()
-    for match in re.finditer("клиент-серверн", lowered):
-        assert lowered[: match.start()].endswith("не для "), (
-            "навык не поддерживает клиент-серверные ИБ"
-        )
+    assert "клиент-серверными" in description.lower()
 
 
 def test_skill_is_compact():

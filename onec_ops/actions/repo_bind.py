@@ -56,8 +56,7 @@ class RepoBindAction(Action):
         """Собирает команду ConfigurationRepositoryBindCfg."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/ConfigurationRepositoryF",
             storage_location(ns.storage),

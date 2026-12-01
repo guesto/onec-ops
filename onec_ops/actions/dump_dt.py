@@ -49,8 +49,7 @@ class DumpDtAction(Action):
         """Собирает команду DumpIB."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DumpIB",
             str(Path(ns.to).resolve()),

@@ -41,8 +41,7 @@ class DeleteExtensionAction(Action):
         """Собирает команду DeleteCfg."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DeleteCfg",
             *extension_target_args(ns),

@@ -52,8 +52,7 @@ class RepoUpdateAction(Action):
         """Собирает команду ConfigurationRepositoryUpdateCfg."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/ConfigurationRepositoryF",
             storage_location(ns.storage),

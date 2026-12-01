@@ -7,6 +7,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from onec_ops.lib.infobase import ServerInfobase
+
 logger = logging.getLogger(__name__)
 
 # Запись журнала: {ГГГГММДДччммсс,статус,\n{транзакция},пользователь,компьютер,
@@ -18,13 +20,16 @@ _ERROR_RECORD = re.compile(
 _MAX_ERRORS = 5
 
 
-def read_errors(ib: Path, since: datetime) -> list[str]:
+def read_errors(ib: Path | ServerInfobase, since: datetime) -> list[str]:
     """Возвращает тексты ошибок журнала ИБ, записанных не раньше ``since``.
 
     1С пишет в журнал местное время, поэтому ``since`` сравнивается в местном поясе.
     Журнал в формате SQLite (.lgd) не читается. Сбой чтения не ошибка:
-    журнал нужен только для подсказки.
+    журнал нужен только для подсказки. Журнал серверной ИБ лежит на сервере 1С
+    и не читается.
     """
+    if isinstance(ib, ServerInfobase):
+        return []
     log_dir = Path(ib) / "1Cv8Log"
     stamp = since.astimezone().strftime("%Y%m%d%H%M%S")
     errors: list[str] = []

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from onec_ops.lib.eventlog import read_errors
 from onec_ops.lib.exceptions import OneCFailed, OneCOpsError
+from onec_ops.lib.infobase import Infobase
 from onec_ops.lib.runner import RunContext
 from onec_ops.lib.unsafe_protection import conf_files, disabled_by, suggested_line
 
@@ -28,7 +29,7 @@ _HANG_HINT = (
 )
 
 
-def _protection_hint(ib: Path, platform_path: Path) -> str:
+def _protection_hint(ib: Infobase, platform_path: Path) -> str:
     """Объясняет, отключена ли защита от опасных действий для базы и как её отключить."""
     conf = disabled_by(ib, platform_path)
     if conf is not None:
@@ -109,11 +110,11 @@ class RunEpfAction(Action):
             or getattr(ns, "skip_protection_check", False)
         ):
             return
-        if disabled_by(Path(ns.ib), ctx.platform_path) is not None:
+        if disabled_by(ns.ib, ctx.platform_path) is not None:
             return
         message = (
             "Без --ib-user и --os-auth 1С покажет окно «Предупреждение безопасности», и клиент без "
-            "экрана зависнет.\n" + _protection_hint(Path(ns.ib), ctx.platform_path)
+            "экрана зависнет.\n" + _protection_hint(ns.ib, ctx.platform_path)
         )
         if ctx.dry_run:
             logger.warning("%s", message)
@@ -124,8 +125,7 @@ class RunEpfAction(Action):
         """Собирает команду ENTERPRISE с /Execute и /Out."""
         args = [
             "ENTERPRISE",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DisableStartupMessages",
             "/Execute",
@@ -143,10 +143,10 @@ class RunEpfAction(Action):
         parts = [str(error)]
         if error.returncode == -1 and "не завершилась" in str(error):
             parts.append(_HANG_HINT)
-            parts.append(_protection_hint(Path(ns.ib), ctx.platform_path))
+            parts.append(_protection_hint(ns.ib, ctx.platform_path))
         started_at = getattr(ns, "started_at", None)
         if started_at is not None:
-            log_errors = read_errors(Path(ns.ib), started_at)
+            log_errors = read_errors(ns.ib, started_at)
             if log_errors:
                 parts.append("Ошибки в журнале регистрации:\n" + "\n---\n".join(log_errors))
         raise OneCFailed(

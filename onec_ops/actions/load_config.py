@@ -84,8 +84,7 @@ class LoadConfigAction(Action):
         """Собирает LoadConfigFromFiles и необязательное обновление БД."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/LoadConfigFromFiles",
             str(Path(ns.from_).resolve()),

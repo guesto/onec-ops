@@ -56,8 +56,7 @@ class DumpEpfAction(Action):
         """Собирает команду 1С: сначала каталог XML, затем входной файл."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DumpExternalDataProcessorOrReportToFiles",
             str(Path(ns.to).resolve()),
