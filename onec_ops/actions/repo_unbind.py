@@ -31,7 +31,7 @@ class RepoUnbindAction(Action):
 
     def build_1c_args(self, ns: argparse.Namespace, ctx: RunContext) -> list[str]:
         """Собирает команду ConfigurationRepositoryUnbindCfg."""
-        args = ["DESIGNER", "/F", str(ns.ib), "/DisableStartupDialogs"]
+        args = ["DESIGNER", *self.ib_args(ns), "/DisableStartupDialogs"]
         if ns.storage_user:
             args += ["/ConfigurationRepositoryN", ns.storage_user]
         if ns.storage_password:

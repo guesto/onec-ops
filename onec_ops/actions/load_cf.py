@@ -68,8 +68,7 @@ class LoadCfAction(Action):
         """Собирает LoadCfg и необязательное обновление конфигурации БД."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/LoadCfg",
             str(Path(ns.from_).resolve()),

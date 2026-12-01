@@ -15,6 +15,8 @@ import logging
 import re
 from pathlib import Path
 
+from onec_ops.lib.infobase import Infobase, ServerInfobase
+
 logger = logging.getLogger(__name__)
 
 PARAMETER = "DisableUnsafeActionProtection"
@@ -52,12 +54,14 @@ def read_patterns(files: list[Path]) -> list[tuple[Path, str]]:
     return patterns
 
 
-def connection_string(ib: Path) -> str:
-    """Строка соединения файловой ИБ в том виде, в каком её сравнивает 1С."""
+def connection_string(ib: Infobase) -> str:
+    """Строка соединения ИБ в том виде, в каком её сравнивает 1С."""
+    if isinstance(ib, ServerInfobase):
+        return ib.connection_string
     return f'File="{ib}";'
 
 
-def disabled_by(ib: Path, platform_path: Path) -> Path | None:
+def disabled_by(ib: Infobase, platform_path: Path) -> Path | None:
     """Возвращает conf.cfg, где защита для базы уже отключена, иначе None.
 
     Регулярные выражения 1С близки к Python, но не совпадают полностью:
@@ -73,7 +77,15 @@ def disabled_by(ib: Path, platform_path: Path) -> Path | None:
     return None
 
 
-def suggested_line(ib: Path) -> str:
-    """Строка conf.cfg, которая отключает защиту только для этой базы."""
-    escaped = re.sub(r"([\\.^$|?*+()\[\]{}])", r"\\\1", str(ib))
-    return f"{PARAMETER}=.*{escaped}\\W.*"
+def suggested_line(ib: Infobase) -> str:
+    """Строка conf.cfg, которая отключает защиту только для этой базы.
+
+    Для серверной ИБ кавычку вокруг имени заменяет «.»: кавычки 1С разбирает по-своему.
+    """
+    if isinstance(ib, ServerInfobase):
+        return f"{PARAMETER}=.*Ref=.{_escape(ib.ref)}\\W.*"
+    return f"{PARAMETER}=.*{_escape(str(ib))}\\W.*"
+
+
+def _escape(value: str) -> str:
+    return re.sub(r"([\\.^$|?*+()\[\]{}])", r"\\\1", value)

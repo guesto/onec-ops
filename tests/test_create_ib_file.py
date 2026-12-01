@@ -29,11 +29,6 @@ def _namespace(
     )
 
 
-def test_server_type_reports_v031_placeholder(tmp_path):
-    with pytest.raises(OneCOpsError, match="v0.3.1"):
-        CreateIbFileAction().validate(_namespace(tmp_path, ib_type="server"))
-
-
 def test_existing_database_without_force_is_rejected(tmp_path):
     (tmp_path / "1Cv8.1CD").touch()
 

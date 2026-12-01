@@ -71,8 +71,7 @@ class DumpConfigAction(Action):
         """Собирает DumpConfigToFiles для конфигурации или расширений."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DumpConfigToFiles",
             str(Path(ns.to).resolve()),

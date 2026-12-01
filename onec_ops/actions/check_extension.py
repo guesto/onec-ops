@@ -38,8 +38,7 @@ class CheckExtensionAction(Action):
         """Собирает команду CheckCanApplyConfigurationExtensions."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/CheckCanApplyConfigurationExtensions",
             *extension_target_args(ns),

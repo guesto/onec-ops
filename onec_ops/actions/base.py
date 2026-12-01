@@ -9,6 +9,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 from onec_ops.lib.exceptions import OneCFailed, OneCOpsError
+from onec_ops.lib.infobase import ib_args, is_server_ib
 from onec_ops.lib.runner import RunContext
 from onec_ops.lib.storage import is_server_storage
 
@@ -67,33 +68,50 @@ class Action(ABC):
             args += ["/P", password]
         return args
 
+    def ib_args(self, ns: argparse.Namespace) -> list[str]:
+        """Ключ подключения к ИБ: /F <каталог> или /S <сервер>/<имя>."""
+        return ib_args(ns.ib)
+
     def command_args(self, ns: argparse.Namespace, ctx: RunContext) -> list[str]:
-        """Собирает аргументы 1С с ключами входа сразу после /F <ib>."""
+        """Собирает аргументы 1С с ключами входа сразу после /F <ib> или /S <ib>."""
         args = self.build_1c_args(ns, ctx)
         auth = self.ib_auth_args(ns)
         if not auth:
             return args
-        index = args.index("/F") + 2 if "/F" in args else len(args)
+        key = next((item for item in ("/F", "/S") if item in args), None)
+        index = args.index(key) + 2 if key else len(args)
         return [*args[:index], *auth, *args[index:]]
 
     def resolve_paths(self, ns: argparse.Namespace) -> None:
         """Преобразует объявленные пути в абсолютные."""
-        if self.requires_ib and getattr(ns, "ib", None):
-            ns.ib = Path(ns.ib).resolve()
+        ib = getattr(ns, "ib", None)
+        if self.requires_ib and ib and not is_server_ib(ib):
+            ns.ib_source = str(ib)
+            ns.ib = Path(ib).resolve()
         for name in self.path_args:
             value = getattr(ns, name, None)
             if value and not is_server_storage(value):
                 setattr(ns, name, Path(value).resolve())
 
     def validate(self, ns: argparse.Namespace) -> None:
-        """Проверяет обязательную файловую ИБ для действий с requires_ib."""
+        """Проверяет обязательную ИБ для действий с requires_ib.
+
+        У файловой ИБ проверяется файл 1Cv8.1CD; серверную ИБ проверяет сама 1С.
+        """
         if not self.requires_ib:
             return
         ib = getattr(ns, "ib", None)
         if ib is None:
             raise OneCOpsError("Для этого действия обязательно укажите --ib.")
+        if is_server_ib(ib):
+            return
         if not (Path(ib) / "1Cv8.1CD").is_file():
-            raise OneCOpsError(f"Файловая ИБ --ib не содержит файл 1Cv8.1CD: {ib}")
+            source = getattr(ns, "ib_source", None)
+            shown = f"{source} (каталог {ib})" if source and source != str(ib) else str(ib)
+            raise OneCOpsError(
+                f"Файловая ИБ --ib не найдена: нет файла 1Cv8.1CD в {shown}. "
+                "Серверную ИБ укажите как сервер/имя или Srvr=…;Ref=…;"
+            )
 
     def execute(self, ns: argparse.Namespace) -> None:
         """Выполняет действие без запуска 1С (для runs_1c = False)."""

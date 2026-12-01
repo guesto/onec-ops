@@ -58,7 +58,7 @@ class OpenDesignerAction(Action):
 
     def build_1c_args(self, ns: argparse.Namespace, ctx: RunContext) -> list[str]:
         """Собирает интерактивную команду 1С."""
-        args = ["DESIGNER", "/F", str(ns.ib)]
+        args = ["DESIGNER", *self.ib_args(ns)]
         return args
 
     def pre_run(self, ns: argparse.Namespace, ctx: RunContext) -> None:

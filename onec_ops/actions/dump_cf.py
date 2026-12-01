@@ -55,8 +55,7 @@ class DumpCfAction(Action):
         """Собирает DumpCfg для конфигурации или расширения."""
         args = [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DumpCfg",
             str(Path(ns.to).resolve()),

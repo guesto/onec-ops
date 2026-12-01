@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -17,6 +18,8 @@ from .exceptions import OneCFailed, PlatformNotFound, XvfbNotAvailable
 
 logger = logging.getLogger(__name__)
 _PASSWORD_OPTIONS = {"/p", "/configurationrepositoryp", "-pwd"}
+# Пароли внутри строки соединения: DBPwd=…;, SPwd=…; и Pwd=…; (значение в кавычках или до «;»).
+_CONNECTION_PASSWORD = re.compile(r'(?i)(?<![^\s;"])((?:db|s)?pwd\s*=\s*)("(?:[^"]|"")*"|[^;]*)')
 _OUT_MODES = {"DESIGNER", "CREATEINFOBASE"}
 _TERMINATE_GRACE = 5.0
 
@@ -90,11 +93,19 @@ def build_command(args: list[str], ctx: RunContext) -> list[str]:
 
 def _mask_passwords(command: list[str]) -> list[str]:
     """Возвращает копию команды без паролей."""
-    masked = list(command)
+    masked = [_mask_connection_passwords(value) for value in command]
     for index, value in enumerate(masked[:-1]):
         if value.lower() in _PASSWORD_OPTIONS:
             masked[index + 1] = "***"
     return masked
+
+
+def _mask_connection_passwords(value: str) -> str:
+    """Скрывает DBPwd=, SPwd= и Pwd= в строке соединения, сохраняя тип RawArg."""
+    if "pwd" not in value.lower():
+        return value
+    masked = _CONNECTION_PASSWORD.sub(r"\1***", value)
+    return type(value)(masked) if isinstance(value, RawArg) else masked
 
 
 def _kill_process_group(process: subprocess.Popen[str]) -> None:
@@ -158,13 +169,17 @@ def _find_out_file(args: list[str]) -> Path | None:
 
 
 def _read_out_file(out_file: Path | None) -> str:
-    """Читает файл /Out (1С пишет UTF-8 с BOM); отсутствие файла не ошибка."""
+    """Читает файл /Out (1С пишет UTF-8 с BOM); отсутствие файла не ошибка.
+
+    Пароли из строки соединения скрываются: CREATEINFOBASE повторяет её в /Out целиком.
+    """
     if out_file is None:
         return ""
     try:
-        return out_file.read_text(encoding="utf-8-sig", errors="replace").strip()
+        text = out_file.read_text(encoding="utf-8-sig", errors="replace").strip()
     except OSError:
         return ""
+    return _mask_connection_passwords(text)
 
 
 def _with_out_text(message: str, out_text: str) -> str:

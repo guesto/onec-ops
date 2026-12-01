@@ -56,8 +56,7 @@ class LoadEpfAction(Action):
         """Собирает команду 1С: сначала корневой XML, затем выходной файл."""
         return [
             "DESIGNER",
-            "/F",
-            str(ns.ib),
+            *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/LoadExternalDataProcessorOrReportFromFiles",
             str(Path(ns.root).resolve()),
