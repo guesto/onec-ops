@@ -358,3 +358,46 @@ def test_mask_connection_passwords():
     assert isinstance(masked[2], RawArg)
     assert masked[4] == "***"
     assert command[2].count("a;b") == 1
+
+
+def test_out_text_passwords_masked(tmp_path):
+    from onec_ops.lib.runner import _read_out_file
+
+    out = tmp_path / "out.txt"
+    out.write_text(
+        '\ufeffСоздание информационной базы ("Srvr="h";DBUID="u";DBPwd="secret";'
+        'CrSQLDB="Y";") успешно завершено',
+        encoding="utf-8",
+    )
+    text = _read_out_file(out)
+    assert "secret" not in text
+    assert 'DBPwd=***;CrSQLDB="Y"' in text
+    assert text.endswith("успешно завершено")
+
+
+def _failed(message: str) -> OneCFailed:
+    return OneCFailed(message, returncode=1, command=["1cv8"], stderr="")
+
+
+def test_create_server_ib_missing_db_hint(ctx):
+    ns = _server_ns(db_server="localhost")
+    error = _failed('Сервер баз данных не обнаружен\nбаза данных "x" не существует')
+    with pytest.raises(OneCFailed, match="--create-db") as raised:
+        CreateIbFileAction().on_failed(ns, ctx, error)
+    assert raised.value.returncode == 1
+
+
+@pytest.mark.parametrize(
+    "argv, message",
+    [
+        ({"db_server": "localhost", "create_db": True}, "база данных не существует"),
+        ({"db_server": "localhost"}, "Указанная информационная база уже существует."),
+    ],
+)
+def test_create_server_ib_no_hint(ctx, argv, message):
+    CreateIbFileAction().on_failed(_server_ns(**argv), ctx, _failed(message))
+
+
+def test_create_file_ib_on_failed_passes(ctx, tmp_path):
+    ns = build_parser().parse_args(["create-ib", "--type", "file", "--path", str(tmp_path)])
+    CreateIbFileAction().on_failed(ns, ctx, _failed("не существует"))

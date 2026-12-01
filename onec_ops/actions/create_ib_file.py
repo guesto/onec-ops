@@ -23,6 +23,7 @@ DB_PASSWORD_ENV = "ONEC_OPS_DB_PASSWORD"
 CLUSTER_PASSWORD_ENV = "ONEC_OPS_CLUSTER_PASSWORD"
 # /Out при успехе: «Создание информационной базы (…) успешно завершено».
 _SUCCESS_MARK = "успешно завершено"
+_CREATE_DB_HINT = "Если базы данных в СУБД нет, создайте её заранее или добавьте --create-db."
 
 
 class CreateIbFileAction(Action):
@@ -176,6 +177,19 @@ class CreateIbFileAction(Action):
             connection = RawArg(f'File="{Path(ns.path).resolve()}"')
         return ["CREATEINFOBASE", connection, "/DisableStartupMessages"]
 
+    def on_failed(self, ns: argparse.Namespace, ctx: RunContext, error: OneCFailed) -> None:
+        """Серверная ИБ: если базы данных в СУБД нет, подсказывает --create-db."""
+        if ns.ib_type != "server" or getattr(ns, "create_db", False):
+            return
+        if "не существует" not in str(error).lower():
+            return
+        raise OneCFailed(
+            f"{error}\n{_CREATE_DB_HINT}",
+            returncode=error.returncode,
+            command=error.command,
+            stderr=error.stderr,
+        ) from error
+
     def post_run(
         self, ns: argparse.Namespace, ctx: RunContext, result: subprocess.CompletedProcess[str]
     ) -> None:
@@ -188,11 +202,7 @@ class CreateIbFileAction(Action):
             return
         out_text = getattr(result, "out_text", "")
         if _SUCCESS_MARK not in out_text.lower():
-            hint = (
-                ""
-                if getattr(ns, "create_db", False)
-                else "\nЕсли базы данных в СУБД нет, создайте её заранее или добавьте --create-db."
-            )
+            hint = "" if getattr(ns, "create_db", False) else f"\n{_CREATE_DB_HINT}"
             raise OneCFailed(
                 "1С не подтвердила создание серверной ИБ "
                 f"{ns.server}/{ns.ref}.\n{out_text or '(1С не вывела сообщений)'}{hint}",

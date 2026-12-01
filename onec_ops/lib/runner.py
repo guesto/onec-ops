@@ -169,13 +169,17 @@ def _find_out_file(args: list[str]) -> Path | None:
 
 
 def _read_out_file(out_file: Path | None) -> str:
-    """Читает файл /Out (1С пишет UTF-8 с BOM); отсутствие файла не ошибка."""
+    """Читает файл /Out (1С пишет UTF-8 с BOM); отсутствие файла не ошибка.
+
+    Пароли из строки соединения скрываются: CREATEINFOBASE повторяет её в /Out целиком.
+    """
     if out_file is None:
         return ""
     try:
-        return out_file.read_text(encoding="utf-8-sig", errors="replace").strip()
+        text = out_file.read_text(encoding="utf-8-sig", errors="replace").strip()
     except OSError:
         return ""
+    return _mask_connection_passwords(text)
 
 
 def _with_out_text(message: str, out_text: str) -> str:
