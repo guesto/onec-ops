@@ -110,7 +110,7 @@ def test_cli_reports_bad_ib_as_usage_error(capsys):
 
 def test_ib_args():
     assert ib_args(SERVER_IB) == ["/S", "localhost/onec_srv"]
-    assert ib_args(Path("/ib")) == ["/F", "/ib"]
+    assert ib_args(Path("/ib")) == ["/F", str(Path("/ib"))]
     assert is_server_ib(SERVER_IB) and not is_server_ib(Path("/ib"))
 
 
@@ -143,7 +143,8 @@ def test_missing_file_ib_message_shows_input_and_hint(tmp_path, monkeypatch):
     with pytest.raises(OneCOpsError) as error:
         action.validate(ns)
     message = str(error.value)
-    assert message.startswith("Файловая ИБ --ib не найдена: нет файла 1Cv8.1CD в a/b/c (каталог ")
+    expected = f"Файловая ИБ --ib не найдена: нет файла 1Cv8.1CD в {Path('a/b/c')} (каталог "
+    assert message.startswith(expected)
     assert "Srvr=…;Ref=…;" in message
 
 
