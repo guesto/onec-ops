@@ -71,7 +71,7 @@ def test_build_1c_args_format_none(tmp_path):
 def test_build_1c_args_plain_format(tmp_path):
     ns = _namespace(tmp_path, format="plain")
     args = DumpConfigAction().build_1c_args(ns, RunContext(tmp_path / "1cv8"))
-    assert args == [*_base_args(ns), "-Format", "plain"]
+    assert args == [*_base_args(ns), "-Format", "Plain"]
 
 
 def test_build_1c_args_extension(tmp_path):
@@ -131,3 +131,77 @@ def test_pre_run_directory_error(tmp_path, mocker):
     mocker.patch("onec_ops.actions.dump_config.Path.mkdir", side_effect=PermissionError("denied"))
     with pytest.raises(OneCOpsError, match="Не удалось подготовить"):
         DumpConfigAction().pre_run(ns, RunContext(tmp_path / "1cv8"))
+
+
+PLATFORM_851 = Path("/opt/1cv8/x86_64/8.5.1.1529/1cv8")
+PLATFORM_854 = Path("/opt/1cv8/x86_64/8.5.4.2072/1cv8")
+
+
+@pytest.mark.parametrize(("fmt", "value"), [("hierarchical", "Hierarchical"), ("plain", "Plain")])
+def test_format_value_capitalized_before_854(tmp_path, fmt, value):
+    # 8.5.1 отклоняет «hierarchical» и «plain»: «Недопустимое значение формата XML выгрузки».
+    ns = _namespace(tmp_path, format=fmt)
+    args = DumpConfigAction().build_1c_args(ns, RunContext(PLATFORM_851))
+    assert args == [*_base_args(ns), "-Format", value]
+
+
+def test_hierarchical_on_854_omits_format(tmp_path, caplog):
+    ns = _namespace(tmp_path, format="hierarchical")
+    with caplog.at_level("INFO"):
+        args = DumpConfigAction().build_1c_args(ns, RunContext(PLATFORM_854))
+    assert args == _base_args(ns)
+    assert "только иерархический" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "platform",
+    [
+        PLATFORM_854,
+        Path("/opt/1cv8/x86_64/8.5.10.1/1cv8"),
+        Path("/opt/1cv8/x86_64/8.6.1.1/1cv8"),
+    ],
+)
+def test_plain_on_854_and_newer_rejected(tmp_path, platform):
+    ns = _namespace(tmp_path, format="plain")
+    with pytest.raises(OneCOpsError, match="удалён в платформе 8.5.4"):
+        DumpConfigAction().build_1c_args(ns, RunContext(platform))
+
+
+def test_plain_on_854_rejected_before_creating_directory(tmp_path):
+    ns = _namespace(tmp_path, format="plain")
+    with pytest.raises(OneCOpsError, match="--platform"):
+        DumpConfigAction().pre_run(ns, RunContext(PLATFORM_854))
+    assert not ns.to.exists()
+
+
+def test_format_passed_when_version_unknown(tmp_path):
+    ns = _namespace(tmp_path, format="plain")
+    args = DumpConfigAction().build_1c_args(ns, RunContext(tmp_path / "1cv8"))
+    assert args[-2:] == ["-Format", "Plain"]
+
+
+def test_cli_plain_on_854_does_not_start_1c(tmp_path, mocker, caplog):
+    from onec_ops.cli import main
+
+    ib = tmp_path / "ib"
+    ib.mkdir()
+    (ib / "1Cv8.1CD").touch()
+    mocker.patch("onec_ops.cli.check_environment")
+    run = mocker.patch("onec_ops.cli.run_1c")
+    code = main(
+        [
+            "--platform",
+            str(PLATFORM_854),
+            "--ib",
+            str(ib),
+            "dump-config",
+            "--to",
+            str(tmp_path / "xml"),
+            "--format",
+            "plain",
+        ]
+    )
+    assert code == 1
+    run.assert_not_called()
+    assert "удалён в платформе 8.5.4" in caplog.text
+    assert not (tmp_path / "xml").exists()

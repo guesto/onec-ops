@@ -295,3 +295,17 @@ def test_help_shows_default_config_path(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("COLUMNS", "500")
     build_parser().print_help()
     assert str(tmp_path / "config.toml") in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("path", "version"),
+    [
+        ("/opt/1cv8/x86_64/8.5.4.2072/1cv8", (8, 5, 4, 2072)),
+        (r"C:\Program Files\1cv8\8.3.27.1859\bin\1cv8.exe", (8, 3, 27, 1859)),
+        ("C:/Program Files/1cv8/8.5.10.1/bin/1cv8.exe", (8, 5, 10, 1)),
+        ("/usr/local/bin/1cv8", None),
+        ("/opt/1cv8/x86_64/current/1cv8", None),
+    ],
+)
+def test_platform_version_from_path(path, version):
+    assert config.platform_version(Path(path)) == version

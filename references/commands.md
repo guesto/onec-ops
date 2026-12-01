@@ -247,7 +247,7 @@ onec-ops dump-config --ib PATH --to PATH [--format {hierarchical,plain}]
 --to PATH               Каталог выгрузки (обязательный)
 --object NAME           Выгрузить только этот объект, можно повторять
 --list-file FILE        Файл со списком объектов (UTF-8, по одному в строке)
---format FORMAT         hierarchical (по умолчанию) или plain
+--format FORMAT         hierarchical (по умолчанию) или plain (до 8.5.4)
 --extension NAME        Выгрузить одно расширение
 --all-extensions        Выгрузить все расширения
 ```
@@ -272,7 +272,10 @@ onec-ops dump-config --ib ./base1c --to ./xml --object Catalog.Справочн�
 2. Создаёт каталог `--to`, включая родительские каталоги, если его нет.
 3. При непустом каталоге выводит WARNING о возможной перезаписи файлов.
 4. `--extension` и `--all-extensions` взаимоисключающие.
-5. Передаёт 1С `/DumpConfigToFiles` и `-Format`; пути становятся абсолютными.
+5. Передаёт 1С `/DumpConfigToFiles` и `-Format Hierarchical|Plain`; пути становятся абсолютными.
+6. С платформы 8.5.4 плоского формата нет, а `-Format` 1С молча пропускает:
+   `--format plain` отклоняется до запуска 1С, `--format hierarchical` не передаётся.
+   Версия платформы берётся из пути к `1cv8` (каталог вида `8.5.4.2072`).
 
 ### Примеры
 
@@ -280,7 +283,7 @@ onec-ops dump-config --ib ./base1c --to ./xml --object Catalog.Справочн�
 # Основная конфигурация, формат hierarchical
 onec-ops dump-config --ib ./base1c --to ./xml
 
-# Плоская структура
+# Плоская структура (платформа до 8.5.4)
 onec-ops dump-config --ib ./base1c --to ./xml --format plain
 
 # Одно расширение или все расширения
