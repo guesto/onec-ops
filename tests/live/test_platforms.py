@@ -277,6 +277,24 @@ def test_extension_update_db(ws):
     ok(ws, "ext_update_db", "update-db", "--ib", str(ws.ib), "--extension", EXTENSION)
 
 
+def test_extension_wrong_name(ws, assets):
+    """1С ставит расширение под именем из .cfe; onec-ops должен это заметить."""
+    ws.require("ext_load_cf")
+    cfe = asset(assets, "test.cfe")
+    result = ws.run(
+        "ext_wrong_name",
+        "load-cf",
+        "--ib",
+        str(ws.ib),
+        "--from",
+        str(cfe),
+        "--extension",
+        "НеТоИмя",
+    )
+    assert result.returncode == 1, result.explain()
+    assert EXTENSION in result.output, result.explain()
+
+
 def test_extension_delete(ws):
     ws.require("ext_load_cf")
     ok(ws, "ext_delete", "delete-extension", "--ib", str(ws.ib), "--extension", EXTENSION, "--yes")

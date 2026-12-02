@@ -174,7 +174,9 @@ def test_create_ib_ignores_environment(monkeypatch, tmp_path):
 @pytest.mark.parametrize("removed", [["--user", "admin"], ["--password", "secret"]])
 def test_removed_gui_options_rejected(name, removed):
     ns = build_parser().parse_args(["--ib", "/ib", name, *removed])
-    with pytest.raises(OneCOpsError, match="удалены в 0.13.0: используйте --ib-user / --ib-password"):
+    with pytest.raises(
+        OneCOpsError, match="удалены в 0.13.0: используйте --ib-user / --ib-password"
+    ):
         _resolve_ib_auth(ns, IB_ACTIONS[name])
 
 

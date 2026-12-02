@@ -459,10 +459,15 @@ onec-ops load-cf --ib PATH --from PATH [--extension NAME] [--update-db-cfg]
 4. Передаёт 1С `/LoadCfg` и при выборе расширения `-Extension NAME`; пути абсолютные.
    `.cfe` без `--extension` и `.cf` с этой опцией — ошибки; другой суффикс — WARNING.
 5. Dry-run выполняет проверки и пропускает запуск 1С.
-6. Платформа 8.5.4.2072 под Linux падает (код −11, SIGSEGV) на `/LoadCfg`
+6. После загрузки `.cfe` проверяет список расширений (`/DumpDBCfgList`):
+   1С берёт имя из самого файла, и если `--extension` с ним не совпадает
+   (без учёта регистра), команда завершается с кодом 1 и называет расширения
+   в базе. Загрузка при этом уже выполнена.
+7. Платформа 8.5.4.2072 под Linux падает (код −11, SIGSEGV) на `/LoadCfg`
    с `.cf`, выгруженным той же 8.5.4; `.cf` из 8.5.1 загружается. Ручной
-   запуск `1cv8 DESIGNER … /LoadCfg` падает так же. Обход — `load-config`
-   из XML, см. [troubleshooting](troubleshooting.md#load-cf-код--11-на-854).
+   запуск `1cv8 DESIGNER … /LoadCfg` падает так же. При отрицательном коде
+   onec-ops называет сигнал и подсказывает обход — `load-config` из XML или
+   `.dt`, см. [troubleshooting](troubleshooting.md#load-cf-код--11-на-854).
 
 ### Примеры
 

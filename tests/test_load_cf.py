@@ -121,12 +121,13 @@ def test_cli_runs_with_mocked_subprocess(ns, ctx, mocker, subprocess_mock, exten
 
     if extension:
         arguments += ["--extension", extension]
+    mocker.patch("onec_ops.lib.runner._read_out_file", side_effect=["", "Другое\nTestExt\n"])
 
     assert main(arguments) == 0
 
-    subprocess_mock.assert_called_once()
+    assert subprocess_mock.call_count == (2 if extension else 1)
     expected = LoadCfAction().build_1c_args(ns, ctx)
-    command = subprocess_mock.call_args.args[0]
+    command = subprocess_mock.call_args_list[0].args[0]
     assert command[-len(expected) - 2 : -2] == expected
     assert command[-2] == "/Out"
     assert subprocess_mock.call_args.kwargs["timeout"] == 600
@@ -192,3 +193,78 @@ def test_build_1c_args_with_extension(ns, ctx, update_db_cfg):
     if update_db_cfg:
         expected += ["/UpdateDBCfg"]
     assert LoadCfAction().build_1c_args(ns, ctx) == expected
+
+
+def _run_cfe(ns, ctx, mocker, extension, listing, extra=()):
+    ns.from_ = ns.from_.with_suffix(".cfe")
+    ctx.platform_path.touch()
+    ctx.platform_path.chmod(0o755)
+    mocker.patch("onec_ops.cli.check_environment")
+    mocker.patch("onec_ops.lib.runner.shutil.which", return_value="/usr/bin/xvfb-run")
+    ns.from_.parent.mkdir()
+    ns.from_.write_bytes(b"extension")
+    mocker.patch("onec_ops.lib.runner._read_out_file", side_effect=["", listing])
+    argv = ["--platform", str(ctx.platform_path), *extra, "--ib", str(ns.ib), "load-cf"]
+    return main([*argv, "--from", str(ns.from_), "--extension", extension])
+
+
+def test_extension_name_mismatch_is_error(ns, ctx, mocker, subprocess_mock, caplog):
+    assert _run_cfe(ns, ctx, mocker, "Другое", "OnecOpsExtention\n") == 1
+    assert subprocess_mock.call_count == 2
+    assert "расширения «Другое» в базе нет" in caplog.text
+    assert "OnecOpsExtention" in caplog.text
+    listing = subprocess_mock.call_args_list[1].args[0]
+    assert "/DumpDBCfgList" in listing
+
+
+def test_extension_name_case_insensitive(ns, ctx, mocker, subprocess_mock):
+    assert _run_cfe(ns, ctx, mocker, "onecopsextention", "OnecOpsExtention\n") == 0
+
+
+def test_extension_name_not_checked_in_dry_run(ns, ctx, mocker, subprocess_mock):
+    assert _run_cfe(ns, ctx, mocker, "Другое", "", extra=["--dry-run"]) == 0
+    subprocess_mock.assert_not_called()
+
+
+@pytest.mark.parametrize(("code", "shown"), [(-11, "SIGSEGV"), (-200, "сигнал 200")])
+def test_crash_adds_hint(ns, ctx, mocker, subprocess_mock, caplog, code, shown):
+    subprocess_mock.return_value = subprocess.CompletedProcess([], code, "", "")
+    ctx.platform_path.touch()
+    ctx.platform_path.chmod(0o755)
+    mocker.patch("onec_ops.cli.check_environment")
+    mocker.patch("onec_ops.lib.runner.shutil.which", return_value="/usr/bin/xvfb-run")
+    ns.from_.parent.mkdir()
+    ns.from_.write_bytes(b"configuration")
+    argv = [
+        "--platform",
+        str(ctx.platform_path),
+        "--ib",
+        str(ns.ib),
+        "load-cf",
+        "--from",
+        str(ns.from_),
+    ]
+    assert main(argv) == 1
+    assert shown in caplog.text
+    assert "dump-config / load-config" in caplog.text
+
+
+def test_positive_code_has_no_crash_hint(ns, ctx, mocker, subprocess_mock, caplog):
+    subprocess_mock.return_value = subprocess.CompletedProcess([], 1, "", "")
+    ctx.platform_path.touch()
+    ctx.platform_path.chmod(0o755)
+    mocker.patch("onec_ops.cli.check_environment")
+    mocker.patch("onec_ops.lib.runner.shutil.which", return_value="/usr/bin/xvfb-run")
+    ns.from_.parent.mkdir()
+    ns.from_.write_bytes(b"configuration")
+    argv = [
+        "--platform",
+        str(ctx.platform_path),
+        "--ib",
+        str(ns.ib),
+        "load-cf",
+        "--from",
+        str(ns.from_),
+    ]
+    assert main(argv) == 1
+    assert "аварийно" not in caplog.text
