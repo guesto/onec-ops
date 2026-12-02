@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from onec_ops.lib.config import platform_version
 from onec_ops.lib.exceptions import OneCOpsError
 from onec_ops.lib.runner import RunContext
+from onec_ops.lib.xml_format import check_format_supported
 
 from .base import Action
 from .extension_target import validate_extension_target
@@ -104,10 +106,20 @@ class LoadConfigAction(Action):
         return args
 
     def pre_run(self, ns: argparse.Namespace, ctx: RunContext) -> None:
-        """Создаёт временный список файлов для частичной загрузки."""
+        """Проверяет версию формата выгрузки и создаёт список файлов частичной загрузки."""
         items = getattr(ns, "partial_items", None)
+        check_format_supported(self._format_files(ns, items), platform_version(ctx.platform_path))
         if items:
             write_temp_list(ns, items)
+
+    @staticmethod
+    def _format_files(ns: argparse.Namespace, items: list[str] | None) -> list[Path]:
+        """XML-файлы, по которым видна версия формата выгрузки."""
+        root = Path(ns.from_)
+        if items:
+            return [root / item for item in items if item.lower().endswith(".xml")]
+        # Configuration.xml в корне; при --all-extensions — в каталогах расширений.
+        return [root / "Configuration.xml", *sorted(root.glob("*/Configuration.xml"))]
 
     def cleanup(self, ns: argparse.Namespace) -> None:
         """Удаляет временный список файлов."""
