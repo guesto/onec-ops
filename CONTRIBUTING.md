@@ -45,7 +45,14 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 ## Проверка на реальной 1С
 
-CI не проверяет настоящую платформу, поэтому изменения команд нужно прогонять вручную.
+CI не проверяет настоящую платформу, поэтому изменения команд нужно прогонять на ней.
+Основной способ — живые тесты `tests/live` (см. [tests/live/README.md](tests/live/README.md)):
+
+```bash
+ONEC_OPS_LIVE_PLATFORMS=auto .venv/bin/pytest tests/live --no-cov -rs
+```
+
+Новая команда или новый сценарий — новый шаг в `tests/live/test_platforms.py`.
 
 - Работайте только на временных базах и копиях `inputs/`. Сам `inputs/` не меняется.
 - Не проверяйте на рабочих базах.

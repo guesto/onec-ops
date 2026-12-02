@@ -277,22 +277,36 @@ def test_extension_update_db(ws):
     ok(ws, "ext_update_db", "update-db", "--ib", str(ws.ib), "--extension", EXTENSION)
 
 
-def test_extension_wrong_name(ws, assets):
-    """1С ставит расширение под именем из .cfe; onec-ops должен это заметить."""
-    ws.require("ext_load_cf")
+@pytest.mark.parametrize("update_db", [False, True], ids=["load", "load+update"])
+def test_extension_wrong_name(ws, assets, update_db):
+    """1С не всегда ставит расширение под именем из --extension (с /UpdateDBCfg
+    на непустой конфигурации берёт имя из .cfe). onec-ops не должен молча
+    сообщать об успехе, если расширения с таким именем в базе нет."""
+    ws.require("load_base_cf")
     cfe = asset(assets, "test.cfe")
-    result = ws.run(
-        "ext_wrong_name",
+    suffix = "upd" if update_db else "load"
+    ib = ws.root / f"ib-wrong-name-{suffix}"
+    ok(ws, f"ext_wrong_name_ib_{suffix}", "create-ib", "--type", "file", "--path", str(ib))
+    ok(
+        ws,
+        f"ext_wrong_name_base_{suffix}",
         "load-cf",
         "--ib",
-        str(ws.ib),
+        str(ib),
         "--from",
-        str(cfe),
-        "--extension",
-        "НеТоИмя",
+        str(assets / "base.cf"),
+        "--update-db-cfg",
     )
-    assert result.returncode == 1, result.explain()
-    assert EXTENSION in result.output, result.explain()
+    args = ["load-cf", "--ib", str(ib), "--from", str(cfe), "--extension", "НеТоИмя"]
+    result = ws.run(f"ext_wrong_name_{suffix}", *args, *(["--update-db-cfg"] if update_db else []))
+    listed = ws.run(
+        f"ext_wrong_name_list_{suffix}", "list-extensions", "--ib", str(ib)
+    ).stdout.split()
+    if result.returncode == 0:
+        assert "НеТоИмя" in listed, result.explain()
+    else:
+        assert "НеТоИмя" not in listed, result.explain()
+        assert "в базе нет" in result.output, result.explain()
 
 
 def test_extension_delete(ws):
