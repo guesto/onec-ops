@@ -4,15 +4,32 @@ from __future__ import annotations
 
 import argparse
 import logging
+import signal
+import subprocess
 from pathlib import Path
 
-from onec_ops.lib.exceptions import OneCOpsError
-from onec_ops.lib.runner import RunContext
+from onec_ops.lib.exceptions import OneCFailed, OneCOpsError
+from onec_ops.lib.runner import RunContext, run_1c
 
 from .base import Action
 from .extension_target import validate_extension_name
+from .list_extensions import ListExtensionsAction, parse_extension_names
 
 logger = logging.getLogger(__name__)
+
+_CRASH_HINT = (
+    "Платформа аварийно завершилась ({signal}). Так ведёт себя 8.5.4.2072 под Linux "
+    "на некоторых .cf, выгруженных 8.5.4; ручной запуск 1cv8 падает так же. Обход: "
+    "перенести конфигурацию через XML (dump-config / load-config) или .dt "
+    "(dump-dt / restore-dt)."
+)
+
+
+def _signal_name(returncode: int) -> str:
+    try:
+        return signal.Signals(-returncode).name
+    except ValueError:
+        return f"сигнал {-returncode}"
 
 
 class LoadCfAction(Action):
@@ -78,3 +95,37 @@ class LoadCfAction(Action):
         if ns.update_db_cfg:
             args += ["/UpdateDBCfg"]
         return args
+
+    def on_failed(self, ns: argparse.Namespace, ctx: RunContext, error: OneCFailed) -> None:
+        """Код < 0 — 1С убита сигналом: подсказывает обход вместо голого кода."""
+        if error.returncode >= 0:
+            return
+        hint = _CRASH_HINT.format(signal=_signal_name(error.returncode))
+        raise OneCFailed(
+            f"{error}\n{hint}",
+            returncode=error.returncode,
+            command=error.command,
+            stderr=error.stderr,
+        ) from error
+
+    def post_run(
+        self, ns: argparse.Namespace, ctx: RunContext, result: subprocess.CompletedProcess[str]
+    ) -> None:
+        """Проверяет, что расширение появилось в базе под именем из --extension.
+
+        1С не всегда регистрирует расширение под именем из -Extension: на 8.5.1 и 8.5.4
+        с /UpdateDBCfg на непустой конфигурации берётся имя из самого .cfe, и
+        следующие команды с --extension его не найдут.
+        """
+        if ctx.dry_run or not ns.extension:
+            return
+        listing = ListExtensionsAction()
+        names = parse_extension_names(run_1c(listing.command_args(ns, ctx), ctx).out_text)
+        if ns.extension.casefold() in {name.casefold() for name in names}:
+            return
+        found = ", ".join(names) or "нет"
+        raise OneCOpsError(
+            f"1С загрузила файл, но расширения «{ns.extension}» в базе нет "
+            f"(расширения в базе: {found}). 1С могла взять имя из самого .cfe: "
+            "укажите в --extension имя расширения из файла."
+        )

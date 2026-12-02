@@ -29,12 +29,12 @@ class OpenDesignerAction(Action):
     description = "Открывает интерактивный Конфигуратор 1С."
     requires_ib = True
     requires_gui = True
-    legacy_ib_auth_options = True
+    removed_ib_auth_options = True
 
     def add_arguments(self, parser: argparse.ArgumentParser) -> None:
         """Добавляет параметры open-designer."""
-        parser.add_argument("--user", help="Устарело: используйте --ib-user")
-        parser.add_argument("--password", help="Устарело: используйте --ib-password")
+        parser.add_argument("--user", help=argparse.SUPPRESS)  # удалено в 0.13.0
+        parser.add_argument("--password", help=argparse.SUPPRESS)  # удалено в 0.13.0
         parser.add_argument("--no-wait", action="store_true", help="Не ждать закрытия окна")
 
     def validate(self, ns: argparse.Namespace) -> None:

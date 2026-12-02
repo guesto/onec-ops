@@ -150,9 +150,9 @@ def test_cli_starts_exactly_once(ns, ctx, no_wait, gui_environment, mocker, capl
         "--ib",
         str(ns.ib),
         "open-enterprise",
-        "--user",
+        "--ib-user",
         "Admin",
-        "--password",
+        "--ib-password",
         "secret",
     ]
     if no_wait:

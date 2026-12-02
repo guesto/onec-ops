@@ -30,8 +30,8 @@ class Action(ABC):
     """Таймаут в секундах, если --timeout не задан."""
     runs_1c: bool = True
     """Запускает ли действие 1С; если нет, CLI вызывает execute()."""
-    legacy_ib_auth_options: bool = False
-    """Принимает ли действие устаревшие --user / --password для пользователя ИБ."""
+    removed_ib_auth_options: bool = False
+    """Были ли у действия --user / --password (удалены в 0.13.0): тогда понятная ошибка."""
 
     @abstractmethod
     def add_arguments(self, parser: argparse.ArgumentParser) -> None:
@@ -41,15 +41,15 @@ class Action(ABC):
     def build_1c_args(self, ns: argparse.Namespace, ctx: RunContext) -> list[str]:
         """Собирает аргументы для запуска 1С."""
 
-    def legacy_ib_auth(self, ns: argparse.Namespace) -> tuple[str | None, str | None]:
-        """Возвращает пользователя ИБ из устаревших --user / --password."""
-        if not self.legacy_ib_auth_options:
-            return None, None
-        user = getattr(ns, "user", None)
-        password = getattr(ns, "password", None)
-        if user is not None or password is not None:
-            logger.warning("--user / --password устарели, используйте --ib-user / --ib-password.")
-        return user, password
+    def reject_removed_ib_auth(self, ns: argparse.Namespace) -> None:
+        """Останавливает запуск с удалёнными --user / --password и подсказывает замену."""
+        if not self.removed_ib_auth_options:
+            return
+        if getattr(ns, "user", None) is not None or getattr(ns, "password", None) is not None:
+            raise OneCOpsError(
+                f"--user / --password у {self.name} удалены в 0.13.0: "
+                "используйте --ib-user / --ib-password."
+            )
 
     def ib_auth_args(self, ns: argparse.Namespace) -> list[str]:
         """Возвращает ключи входа в ИБ: /WA+ (аутентификация ОС) или /N и /P."""

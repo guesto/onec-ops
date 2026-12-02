@@ -84,9 +84,9 @@ def _resolve_ib_auth(ns: argparse.Namespace, action: Action) -> None:
         ns.ib_user = ns.ib_password = None
         ns.os_auth = False
         return
-    legacy_user, legacy_password = action.legacy_ib_auth(ns)
+    action.reject_removed_ib_auth(ns)
     if os_auth:
-        if any(value is not None for value in (user, password, legacy_user, legacy_password)):
+        if user is not None or password is not None:
             raise OneCOpsError(
                 "--os-auth нельзя сочетать с --ib-user / --ib-password: выберите один способ входа."
             )
@@ -96,12 +96,6 @@ def _resolve_ib_auth(ns: argparse.Namespace, action: Action) -> None:
         ns.os_auth = True
         return
     ns.os_auth = False
-    if user is not None and legacy_user is not None and user != legacy_user:
-        raise OneCOpsError("--ib-user и --user заданы с разными значениями.")
-    if password is not None and legacy_password is not None and password != legacy_password:
-        raise OneCOpsError("--ib-password и --password заданы с разными значениями.")
-    user = user if user is not None else legacy_user
-    password = password if password is not None else legacy_password
     if user is None:
         user = os.environ.get("ONEC_OPS_IB_USER") or None
     if password is None:

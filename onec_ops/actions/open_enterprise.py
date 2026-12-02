@@ -30,13 +30,13 @@ class OpenEnterpriseAction(Action):
     description = "Открывает клиент 1С:Предприятие."
     requires_ib = True
     requires_gui = True
-    legacy_ib_auth_options = True
+    removed_ib_auth_options = True
     path_args = ("execute",)
 
     def add_arguments(self, parser: argparse.ArgumentParser) -> None:
         """Добавляет параметры open-enterprise."""
-        parser.add_argument("--user", help="Устарело: используйте --ib-user")
-        parser.add_argument("--password", help="Устарело: используйте --ib-password")
+        parser.add_argument("--user", help=argparse.SUPPRESS)  # удалено в 0.13.0
+        parser.add_argument("--password", help=argparse.SUPPRESS)  # удалено в 0.13.0
         parser.add_argument("--execute", type=Path, help="Путь к обработке .epf")
         parser.add_argument("--c", help="Параметр запуска 1С")
         parser.add_argument("--no-wait", action="store_true", help="Не ждать закрытия окна")

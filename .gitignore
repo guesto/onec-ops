@@ -37,6 +37,8 @@ outputs/*
 *.dt
 *.cf
 *.cfu
+# Эталонные данные живых тестов
+!tests/live/data/*
 
 # Локальные копии Skill для агентов
 .agents/
