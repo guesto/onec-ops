@@ -71,6 +71,20 @@ def resolve_platform(cli_path: Path | None, config: dict) -> Path:
     return platform_path.absolute()
 
 
+def platform_version(platform_path: Path) -> tuple[int, ...] | None:
+    """Версия платформы из пути к 1cv8, например ``(8, 5, 4, 2072)``.
+
+    Берётся ближайший к файлу каталог вида ``8.5.4.2072``
+    (``/opt/1cv8/x86_64/8.5.4.2072/1cv8``,
+    ``C:\\Program Files\\1cv8\\8.5.4.2072\\bin\\1cv8.exe``).
+    Если такого каталога в пути нет, возвращает None.
+    """
+    for part in reversed(re.split(r"[\\/]", str(platform_path))):
+        if _VERSION_RE.fullmatch(part):
+            return tuple(int(item) for item in part.split("."))
+    return None
+
+
 def _platform_layout() -> tuple[Path, Path]:
     """Каталог с версиями платформы и путь к 1cv8 внутри каталога версии."""
     if sys.platform == "win32":

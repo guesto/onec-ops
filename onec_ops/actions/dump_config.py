@@ -7,6 +7,7 @@ import logging
 import os
 from pathlib import Path
 
+from onec_ops.lib.config import platform_version
 from onec_ops.lib.exceptions import OneCOpsError
 from onec_ops.lib.runner import RunContext
 
@@ -15,6 +16,35 @@ from .extension_target import validate_extension_target
 from .partial_list import collect_items, remove_temp_list, write_temp_list
 
 logger = logging.getLogger(__name__)
+
+# Значения -Format в том написании, которое принимает 1С: 8.5.1 отклоняет
+# «hierarchical» и «plain» («Недопустимое значение формата XML выгрузки»).
+_FORMAT_VALUES = {"hierarchical": "Hierarchical", "plain": "Plain"}
+
+# С 8.5.4 плоского формата нет, а -Format платформа молча пропускает:
+# с «Plain» получается иерархическая выгрузка с кодом 0.
+_NO_FORMAT_SINCE = (8, 5, 4)
+
+
+def format_args(ns: argparse.Namespace, ctx: RunContext, *, quiet: bool = False) -> list[str]:
+    """Ключ -Format для выбранной платформы; plain на 8.5.4+ — ошибка до запуска 1С."""
+    if not ns.format:
+        return []
+    version = platform_version(ctx.platform_path)
+    if version is None or version[:3] < _NO_FORMAT_SINCE:
+        return ["-Format", _FORMAT_VALUES[ns.format]]
+    shown = ".".join(map(str, version))
+    if ns.format == "plain":
+        raise OneCOpsError(
+            f"Плоский формат выгрузки (--format plain) удалён в платформе 8.5.4, "
+            f"выбрана {shown}: 1С выгрузила бы иерархический формат без ошибки. "
+            "Уберите --format или укажите более раннюю платформу через --platform."
+        )
+    if not quiet:
+        logger.info(
+            "Платформа %s выгружает только иерархический формат, -Format не передаётся.", shown
+        )
+    return []
 
 
 class DumpConfigAction(Action):
@@ -32,9 +62,8 @@ class DumpConfigAction(Action):
             "--format",
             choices=("hierarchical", "plain"),
             default=None,
-            help="Формат выгрузки. По умолчанию платформа выбирает сама "
-            "(обычно hierarchical). Явно указывать не рекомендуется — "
-            "не все версии платформы поддерживают этот параметр.",
+            help="Формат выгрузки. По умолчанию hierarchical. plain не "
+            "поддерживается с платформы 8.5.4.",
         )
         parser.add_argument("--extension", help="Имя расширения конфигурации")
         parser.add_argument(
@@ -76,8 +105,7 @@ class DumpConfigAction(Action):
             "/DumpConfigToFiles",
             str(Path(ns.to).resolve()),
         ]
-        if ns.format:
-            args += ["-Format", ns.format]
+        args += format_args(ns, ctx)
         list_path = getattr(ns, "partial_list_path", None)
         if list_path is not None:
             args += ["-listFile", str(list_path)]
@@ -89,6 +117,7 @@ class DumpConfigAction(Action):
 
     def pre_run(self, ns: argparse.Namespace, ctx: RunContext) -> None:
         """Создаёт каталог и предупреждает о возможной перезаписи."""
+        format_args(ns, ctx, quiet=True)
         path = Path(ns.to).resolve()
         try:
             path.mkdir(parents=True, exist_ok=True)
