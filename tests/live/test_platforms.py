@@ -296,9 +296,11 @@ def test_epf_dump(ws, assets):
 
 def test_epf_load(ws, assets):
     ws.require("epf_dump")
-    epf = asset(assets, "check.epf")
-    root = ws.root / "epf-xml" / f"{epf.stem}.xml"
-    assert root.is_file(), f"нет корневого файла {root}"
+    asset(assets, "check.epf")
+    # Корневой файл назван по имени объекта обработки, а не по имени .epf.
+    roots = sorted((ws.root / "epf-xml").glob("*.xml"))
+    assert len(roots) == 1, f"ожидался один корневой XML, найдено: {roots}"
+    root = roots[0]
     target = ws.root / "rebuilt.epf"
     ok(ws, "epf_load", "load-epf", "--ib", str(ws.ib), "--root", str(root), "--epf", str(target))
     assert target.is_file()
