@@ -7,8 +7,11 @@
 
 ## Как сообщить об уязвимости
 
-Не создавайте публичный issue. Сообщите приватно письмом на
-guesto@guesto.ru.
+Не создавайте публичный issue. Сообщите приватно:
+
+- через [GitHub Security Advisories](https://github.com/guesto/onec-ops/security/advisories/new)
+  («Report a vulnerability» на вкладке Security);
+- или письмом на guesto@guesto.ru.
 
 Опишите версию onec-ops, ОС, платформу 1С, шаги воспроизведения и что
 именно уязвимо. Ответ — в течение 7 дней; исправление и публикацию
