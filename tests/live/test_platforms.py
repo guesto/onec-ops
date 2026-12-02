@@ -16,8 +16,8 @@ from onec_ops.lib.xml_format import read_format_version
 from .conftest import ENV_EPF_EXPECT, ENV_EXTENSION, Workspace, asset
 
 LINUX = sys.platform.startswith("linux")
-EXTENSION = os.environ.get(ENV_EXTENSION, "OnecOpsTest")
-EPF_EXPECT = os.environ.get(ENV_EPF_EXPECT, "onec-ops OK")
+EXTENSION = os.environ.get(ENV_EXTENSION, "OnecOpsExtention")
+EPF_EXPECT = os.environ.get(ENV_EPF_EXPECT, "onec-ops OK тест")
 
 
 def ok(ws: Workspace, step: str, *args: str) -> None:
@@ -68,12 +68,21 @@ def test_dry_run(ws):
 # --- Конфигурация -------------------------------------------------------------
 
 
+def test_load_base_cf(ws, assets):
+    """Тестовая конфигурация с общим модулем: без неё шаги идут на пустой."""
+    ws.require("create_ib")
+    cf = asset(assets, "base.cf")
+    ok(ws, "load_base_cf", "load-cf", "--ib", str(ws.ib), "--from", str(cf), "--update-db-cfg")
+
+
 def test_dump_config(ws):
     ws.require("create_ib")
     xml = ws.root / "xml"
     ok(ws, "dump_config", "dump-config", "--ib", str(ws.ib), "--to", str(xml))
     configuration = xml / "Configuration.xml"
     assert configuration.is_file()
+    if "load_base_cf" in ws.done:
+        assert (xml / "CommonModules" / "test.xml").is_file(), "нет общего модуля из base.cf"
     version = read_format_version(configuration)
     (ws.root / "format.txt").write_text(".".join(map(str, version or ())), encoding="utf-8")
 

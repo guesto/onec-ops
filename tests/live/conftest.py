@@ -199,8 +199,9 @@ def ws(platform_path: Path, live_root: Path, request) -> Workspace:
 
 @pytest.fixture(scope="session")
 def assets() -> Path | None:
+    """Тестовые файлы: ONEC_OPS_LIVE_ASSETS или эталонный набор tests/live/data."""
     value = os.environ.get(ENV_ASSETS)
-    return Path(value).expanduser() if value else None
+    return Path(value).expanduser() if value else LIVE_DIR / "data"
 
 
 def asset(assets: Path | None, name: str) -> Path:

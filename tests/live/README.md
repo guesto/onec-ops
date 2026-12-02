@@ -38,18 +38,24 @@ Linux).
 | `ONEC_OPS_LIVE_PLATFORMS` | Пути к `1cv8` через `os.pathsep` или `auto`. Без неё тесты пропускаются |
 | `ONEC_OPS_LIVE_WORKDIR` | Где создавать базы (по умолчанию временный каталог pytest). Журналы команд — `<каталог>/onec-ops-live-*/test_platforms/<версия>/logs/` |
 | `ONEC_OPS_LIVE_REPORT` | Куда записать таблицу в Markdown |
-| `ONEC_OPS_LIVE_ASSETS` | Каталог с `test.cfe` и `check.epf`. Без него шаги расширений и обработок — SKIP |
-| `ONEC_OPS_LIVE_EXTENSION` | Имя расширения в `test.cfe` (по умолчанию `OnecOpsTest`) |
-| `ONEC_OPS_LIVE_EPF_EXPECT` | Строка, которую `check.epf` выводит через `Сообщить()` (по умолчанию `onec-ops OK`) |
+| `ONEC_OPS_LIVE_ASSETS` | Свой каталог с `base.cf`, `test.cfe` и `check.epf` вместо `tests/live/data`. Нет файла — зависящие от него шаги SKIP |
+| `ONEC_OPS_LIVE_EXTENSION` | Имя расширения внутри `test.cfe` (по умолчанию `OnecOpsExtention`). 1С ставит расширение под его собственным именем, а не под `--extension` |
+| `ONEC_OPS_LIVE_EPF_EXPECT` | Строка, которую `check.epf` выводит через `Сообщить()` при параметре `тест` (по умолчанию `onec-ops OK тест`) |
 
 ## Тестовые файлы
 
-Сохраните их в самой старой проверяемой платформе (8.3.27), чтобы они
-открывались на всех:
+Эталонный набор лежит в `tests/live/data/`:
 
-- `test.cfe` — простое расширение с именем из `ONEC_OPS_LIVE_EXTENSION`;
-- `check.epf` — обработка, которая при открытии вызывает
-  `Сообщить("onec-ops OK " + ПараметрЗапуска)` и `ЗавершитьРаботуСистемы(Ложь)`.
+- `base.cf` — конфигурация `OnecOps` (режим совместимости 8.3.27) с серверным
+  общим модулем `test`, функция `Версия()`;
+- `test.cfe` — расширение `OnecOpsExtention` (назначение «Дополнение»,
+  префикс `ooe_`, совместимость 8.3.27) с серверным общим модулем `ooe_test`;
+- `check.epf` — обработка `OnecOpsEpf`, основная форма в `ПриОткрытии` делает
+  `Сообщить(СтрШаблон("onec-ops OK %1", ПараметрЗапуска))` и
+  `ЗавершитьРаботуСистемы(Ложь)`.
+
+Файлы, сохранённые новой платформой, старая может не открыть: для 8.3.27
+сохраняйте их в 8.3.27.
 
 ## run-epf
 
@@ -57,7 +63,9 @@ Linux).
 `run-epf` сразу отказывается (шаг будет SKIP). Чтобы шаг прошёл, разрешите
 опасные действия только для тестовых баз — в `conf.cfg` каждой платформы
 (`/opt/1cv8/x86_64/<версия>/conf/conf.cfg`,
-`C:\Program Files\1cv8\<версия>\bin\conf\conf.cfg`) добавьте строку:
+`C:\Program Files\1cv8\<версия>\bin\conf\conf.cfg`) или в общий
+`/opt/1cv8/conf/conf.cfg` (`C:\Program Files\1cv8\conf\conf.cfg`), на который
+обычно указывает `ConfLocation`, добавьте строку:
 
 ```text
 DisableUnsafeActionProtection=.*onec-ops-live.*
