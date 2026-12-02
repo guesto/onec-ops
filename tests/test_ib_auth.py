@@ -171,47 +171,21 @@ def test_create_ib_ignores_environment(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("name", ["open-designer", "open-enterprise"])
-def test_legacy_gui_options_still_work(name, caplog):
-    ns = build_parser().parse_args(["--ib", "/ib", name, "--user", "admin", "--password", "secret"])
-    with caplog.at_level("WARNING"):
+@pytest.mark.parametrize("removed", [["--user", "admin"], ["--password", "secret"]])
+def test_removed_gui_options_rejected(name, removed):
+    ns = build_parser().parse_args(["--ib", "/ib", name, *removed])
+    with pytest.raises(OneCOpsError, match="удалены в 0.13.0: используйте --ib-user / --ib-password"):
         _resolve_ib_auth(ns, IB_ACTIONS[name])
-    assert (ns.ib_user, ns.ib_password) == ("admin", "secret")
-    assert "устарели" in caplog.text
 
 
 @pytest.mark.parametrize("name", ["open-designer", "open-enterprise"])
-def test_legacy_and_new_same_value_allowed(name):
-    ns = build_parser().parse_args(
-        [
-            "--ib",
-            "/ib",
-            "--ib-user",
-            "admin",
-            name,
-            "--user",
-            "admin",
-        ]
-    )
-    _resolve_ib_auth(ns, IB_ACTIONS[name])
-    assert ns.ib_user == "admin"
-
-
-@pytest.mark.parametrize("name", ["open-designer", "open-enterprise"])
-@pytest.mark.parametrize(
-    ("new", "legacy", "message"),
-    [
-        (["--ib-user", "a"], ["--user", "b"], "--ib-user и --user"),
-        (
-            ["--ib-user", "a", "--ib-password", "x"],
-            ["--password", "y"],
-            "--ib-password и --password",
-        ),
-    ],
-)
-def test_legacy_and_new_conflict(name, new, legacy, message):
-    ns = build_parser().parse_args(["--ib", "/ib", *new, name, *legacy])
-    with pytest.raises(OneCOpsError, match=message):
-        _resolve_ib_auth(ns, IB_ACTIONS[name])
+def test_removed_gui_options_hidden_from_help(name, capsys):
+    with pytest.raises(SystemExit):
+        build_parser().parse_args([name, "--help"])
+    out = capsys.readouterr().out
+    assert "--ib-user" in out
+    assert "  --user" not in out
+    assert "  --password" not in out
 
 
 def test_legacy_options_rejected_for_batch_commands(capsys):
@@ -316,9 +290,9 @@ def test_os_auth_conflicts_with_ib_user(extra):
 
 
 @pytest.mark.parametrize("name", ["open-designer", "open-enterprise"])
-def test_os_auth_conflicts_with_legacy_user(name):
+def test_os_auth_with_removed_user_option(name):
     ns = build_parser().parse_args(["--ib", "/ib", "--os-auth", name, "--user", "admin"])
-    with pytest.raises(OneCOpsError, match="--os-auth нельзя сочетать"):
+    with pytest.raises(OneCOpsError, match="удалены в 0.13.0"):
         _resolve_ib_auth(ns, IB_ACTIONS[name])
 
 

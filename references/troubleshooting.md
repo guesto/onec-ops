@@ -179,7 +179,8 @@ sandbox-режиме Codex`.
 **Частые причины:**
 - `--user` / `--password` у пакетных команд — нужен `--ib-user` /
   `--ib-password` (у `repo-create` / `repo-add-user` `--user` — пользователь
-  хранилища).
+  хранилища). У `open-designer` / `open-enterprise` `--user` / `--password`
+  удалены в 0.13.0: onec-ops отвечает ошибкой с подсказкой, код 1.
 - Параметр другой команды: проверь `onec-ops <команда> --help`.
 
 ## Codex sandbox: Xvfb не запускается

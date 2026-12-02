@@ -292,7 +292,7 @@ headless-окружениях (CI, Docker, sandbox Codex). X-сервер про
 Флаг `--no-wait` запускает процесс через Popen и возвращает управление сразу;
 stdout/stderr направляются в DEVNULL, в журнал записывается PID.
 Пользователь ИБ задаётся общими `--ib-user` / `--ib-password` (см. «Пользователь ИБ»);
-прежние `--user` / `--password` у этих команд работают, но устарели.
+прежние `--user` / `--password` удалены в 0.13.0.
 
     onec-ops --ib /path/to/ib --dry-run open-designer
     onec-ops --ib /path/to/ib --dry-run open-enterprise --execute ./task.epf --no-wait

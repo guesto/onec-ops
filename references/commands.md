@@ -131,8 +131,7 @@ ONEC_OPS_IB_USER=Пользователь ONEC_OPS_IB_PASSWORD=secret onec-ops -
 Для пользователя ИБ с флажком «Аутентификация операционной системы» и
 указанной учётной записью ОС (Windows: `\\ДОМЕН\Пользователь` или
 `\\КОМПЬЮТЕР\Пользователь`). Ключ `/WA+` вставляется сразу после `/F <ib>`.
-`--os-auth` нельзя сочетать с `--ib-user` / `--ib-password` (и устаревшими
-`--user` / `--password` GUI-команд), переменные `ONEC_OPS_IB_USER` /
+`--os-auth` нельзя сочетать с `--ib-user` / `--ib-password`, переменные `ONEC_OPS_IB_USER` /
 `ONEC_OPS_IB_PASSWORD` при нём не используются. Для `create-ib` запрещён.
 Если учётная запись ОС не сопоставлена пользователю ИБ, 1С отвечает
 «Пользователь ИБ не идентифицирован». На Linux аутентификация ОС требует
@@ -493,8 +492,6 @@ onec-ops open-designer --ib PATH [--ib-user NAME] [--ib-password PWD] [--no-wait
 --ib IB                 ИБ: каталог с 1Cv8.1CD или серверная (обязательный)
 --ib-user NAME          Пользователь ИБ (общий параметр)
 --ib-password PWD       Пароль пользователя ИБ (общий параметр)
---user NAME             Устарело: синоним --ib-user (WARNING в журнале)
---password PWD          Устарело: синоним --ib-password
 --no-wait               Вернуть управление сразу после запуска процесса
 ```
 
@@ -536,8 +533,6 @@ onec-ops open-enterprise --ib PATH [--ib-user NAME] [--ib-password PWD] [--execu
 --ib IB                 ИБ: каталог с 1Cv8.1CD или серверная (обязательный)
 --ib-user NAME          Пользователь ИБ (общий параметр)
 --ib-password PWD       Пароль пользователя ИБ (общий параметр)
---user NAME             Устарело: синоним --ib-user (WARNING в журнале)
---password PWD          Устарело: синоним --ib-password
 --execute PATH          Обработка для запуска через /Execute (абсолютный путь)
 --c PARAM               Параметр запуска /C
 --no-wait               Вернуть управление сразу после запуска процесса
