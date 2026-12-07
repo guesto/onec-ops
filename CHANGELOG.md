@@ -7,6 +7,34 @@
 
 ## [Unreleased]
 
+## [1.0.0rc1] — 2026-12-08
+
+Кандидат в первый стабильный релиз. Интерфейс команд, опций, кодов возврата,
+переменных `ONEC_OPS_*` и ключей конфига не менялся с 0.13.0 и с этой версии
+подчиняется правилам из README, «Стабильность и версии».
+
+### Fixed
+
+- `run-epf`: подсказка про «Предупреждение безопасности» называла `conf.cfg`
+  каталога версии платформы, хотя при стандартной установке (Linux и Windows)
+  там записан только `ConfLocation`, а настройки 1С читает из указанного в нём
+  каталога (`/opt/1cv8/conf`, `C:\Program Files\1cv8\conf`). Теперь
+  onec-ops следует `ConfLocation`: читает `DisableUnsafeActionProtection` и из
+  этого каталога и предлагает дописать строку туда.
+
+### Changed
+
+- Живые тесты `tests/live` прошли на Windows 11 на 8.3.27.2490, 8.5.1.1621 и
+  8.5.4.2072 (по 33 шага, без падений, `run-epf` пропущен) и на Linux на
+  8.5.1.1529. README: матрица проверенных версий по результатам прогонов.
+- Документация: 1С ставит расширение под именем из `.cfe` вместо
+  `--extension` (с `--update-db-cfg` на непустой конфигурации) и на 8.3.27;
+  падение `load-cf` на 8.5.4.2072 — только под Linux, под Windows 11 не
+  воспроизводится; раздел «Предупреждение безопасности» — какой `conf.cfg`
+  править.
+- Классификатор PyPI: «4 - Beta».
+- CHANGELOG: ссылки сравнения версий для 0.9.3–1.0.0rc1 (были только до 0.9.2).
+
 ## [0.13.0] — 2026-12-02
 
 ### Removed
@@ -479,7 +507,18 @@
   Решение: `sandbox_mode = "danger-full-access"` в `~/.codex/config.toml`.
 - `create-ib --type server` — заглушка (v0.1.1 отложен).
 
-[Unreleased]: https://github.com/guesto/onec-ops/compare/v0.9.2...HEAD
+[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.0.0rc1...HEAD
+[1.0.0rc1]: https://github.com/guesto/onec-ops/compare/v0.13.0...v1.0.0rc1
+[0.13.0]: https://github.com/guesto/onec-ops/compare/v0.12.2...v0.13.0
+[0.12.2]: https://github.com/guesto/onec-ops/compare/v0.12.1...v0.12.2
+[0.12.1]: https://github.com/guesto/onec-ops/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/guesto/onec-ops/compare/v0.11.1...v0.12.0
+[0.11.1]: https://github.com/guesto/onec-ops/compare/v0.11.0...v0.11.1
+[0.11.0]: https://github.com/guesto/onec-ops/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/guesto/onec-ops/compare/v0.9.5...v0.10.0
+[0.9.5]: https://github.com/guesto/onec-ops/compare/v0.9.4...v0.9.5
+[0.9.4]: https://github.com/guesto/onec-ops/compare/v0.9.3...v0.9.4
+[0.9.3]: https://github.com/guesto/onec-ops/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/guesto/onec-ops/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/guesto/onec-ops/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/guesto/onec-ops/compare/v0.8.4...v0.9.0

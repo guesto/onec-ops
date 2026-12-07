@@ -23,13 +23,18 @@ PARAMETER = "DisableUnsafeActionProtection"
 
 
 def conf_files(platform_path: Path) -> list[Path]:
-    """Возвращает conf.cfg платформы: каталог версии и общий каталог 1cv8.
+    """Возвращает conf.cfg платформы: каталог версии, ConfLocation и общий каталог 1cv8.
 
     Linux: /opt/1cv8/x86_64/<версия>/conf и /opt/1cv8/conf.
     Windows: C:\\Program Files\\1cv8\\<версия>\\bin\\conf и C:\\Program Files\\1cv8\\conf.
+    Если в conf.cfg версии задан ConfLocation, файл из этого каталога идёт вторым.
     """
     platform_dir = Path(platform_path).parent
-    candidates = [platform_dir / "conf" / "conf.cfg"]
+    version_conf = platform_dir / "conf" / "conf.cfg"
+    candidates = [version_conf]
+    location = conf_location(version_conf)
+    if location is not None:
+        candidates.append(location / "conf.cfg")
     if len(platform_dir.parents) >= 2:
         candidates.append(platform_dir.parents[1] / "conf" / "conf.cfg")
     unique: list[Path] = []
@@ -39,18 +44,45 @@ def conf_files(platform_path: Path) -> list[Path]:
     return unique
 
 
+def conf_location(version_conf: Path) -> Path | None:
+    """Каталог из параметра ConfLocation в conf.cfg версии платформы, иначе None.
+
+    Стандартная установка (Linux и Windows) кладёт в conf.cfg версии только
+    ``ConfLocation=<общий каталог conf>``: остальные настройки 1С читает оттуда.
+    """
+    for value in _values(version_conf, "ConfLocation"):
+        if value:
+            return Path(value)
+    return None
+
+
+def target_file(platform_path: Path) -> Path:
+    """conf.cfg, куда предлагать строку: каталог из ConfLocation, иначе каталог версии."""
+    version_conf = Path(platform_path).parent / "conf" / "conf.cfg"
+    location = conf_location(version_conf)
+    return location / "conf.cfg" if location is not None else version_conf
+
+
+def _values(path: Path, name: str) -> list[str]:
+    """Значения параметра name из conf.cfg; имя без учёта регистра, нет файла — пусто."""
+    try:
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return []
+    values: list[str] = []
+    for line in text.splitlines():
+        key, sep, value = line.partition("=")
+        if sep and key.strip().lower() == name.lower():
+            values.append(value.strip())
+    return values
+
+
 def read_patterns(files: list[Path]) -> list[tuple[Path, str]]:
     """Читает регулярные выражения параметра из найденных conf.cfg."""
     patterns: list[tuple[Path, str]] = []
     for path in files:
-        try:
-            text = path.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError:
-            continue
-        for line in text.splitlines():
-            name, sep, value = line.partition("=")
-            if sep and name.strip().lower() == PARAMETER.lower():
-                patterns += [(path, item.strip()) for item in value.split(";") if item.strip()]
+        for value in _values(path, PARAMETER):
+            patterns += [(path, item.strip()) for item in value.split(";") if item.strip()]
     return patterns
 
 

@@ -14,7 +14,7 @@ from onec_ops.lib.eventlog import read_errors
 from onec_ops.lib.exceptions import OneCFailed, OneCOpsError
 from onec_ops.lib.infobase import Infobase
 from onec_ops.lib.runner import RunContext
-from onec_ops.lib.unsafe_protection import conf_files, disabled_by, suggested_line
+from onec_ops.lib.unsafe_protection import disabled_by, suggested_line, target_file
 
 from .base import Action
 
@@ -40,7 +40,7 @@ def _protection_hint(ib: Infobase, platform_path: Path) -> str:
         "Администрирование → Пользователи) и запускать с --ib-user или, если "
         "пользователь входит через аутентификацию ОС, с --os-auth; в базе без "
         "пользователей защита включена всегда;\n"
-        f"2) администратор компьютера добавляет в {conf_files(platform_path)[0]} строку\n"
+        f"2) администратор компьютера добавляет в {target_file(platform_path)} строку\n"
         f"   {suggested_line(ib)}\n"
         "   Только для тестовых баз. Подробно: references/troubleshooting.md, "
         "«Предупреждение безопасности»."

@@ -20,6 +20,7 @@ from onec_ops.lib.unsafe_protection import (
     disabled_by,
     read_patterns,
     suggested_line,
+    target_file,
 )
 
 LOG_HEADER = "﻿1CV8LOG(ver 2.0)\r\n5583aacc-8ee0-40ea-8329-8fbf88013454\r\n\r\n"
@@ -329,6 +330,33 @@ def test_conf_files(platform):
         platform.parent / "conf" / "conf.cfg",
         platform.parents[2] / "conf" / "conf.cfg",
     ]
+
+
+def test_conf_location_followed(platform, ib, epf, tmp_path, mocker, no_env, caplog):
+    """Стандартная установка: в conf.cfg версии только ConfLocation на общий каталог."""
+    shared = tmp_path / "shared-conf"
+    shared.mkdir()
+    _write_conf(platform, f"ConfLocation={shared}\n")
+    assert conf_files(platform) == [
+        platform.parent / "conf" / "conf.cfg",
+        shared / "conf.cfg",
+        platform.parents[2] / "conf" / "conf.cfg",
+    ]
+    assert target_file(platform) == shared / "conf.cfg"
+
+    mocker.patch("onec_ops.lib.runner._execute")
+    assert _main(platform, ib, "run-epf", "--epf", str(epf)) == 1
+    error = next(r.getMessage() for r in caplog.records if r.name == "onec_ops.cli")
+    assert f"добавляет в {shared / 'conf.cfg'} строку" in error
+
+    (shared / "conf.cfg").write_text(suggested_line(ib.resolve()) + "\n", encoding="utf-8")
+    assert disabled_by(ib.resolve(), platform) == shared / "conf.cfg"
+
+
+def test_target_file_without_conf_location(platform):
+    assert target_file(platform) == platform.parent / "conf" / "conf.cfg"
+    _write_conf(platform, "ConfLocation=\nSystemLanguage=System\n")
+    assert target_file(platform) == platform.parent / "conf" / "conf.cfg"
 
 
 def test_conf_files_short_path():
