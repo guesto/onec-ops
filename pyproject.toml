@@ -1,6 +1,6 @@
 [project]
 name = "onec-ops"
-version = "0.13.0"
+version = "1.0.0rc1"
 description = "CLI-утилита и Agent Skill для пакетных операций 1С:Предприятие"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -8,7 +8,7 @@ license = "MIT"
 authors = [{ name = "Guesto", email = "guesto@guesto.ru" }]
 keywords = ["1c", "onec", "cli", "automation", "agent-skill"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: POSIX :: Linux",
