@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-12
+
+Первый стабильный релиз. Интерфейс команд, опций, кодов возврата,
+переменных `ONEC_OPS_*` и ключей конфига не менялся с 1.0.0rc1 и с этой
+версии подчиняется правилам из README, «Стабильность и версии».
+
+### Changed
+
+- Живые тесты `tests/live` прошли на кандидате 1.0.0rc1: Windows 11
+  (2026-12-12, прогон выполнен Codex) — 8.3.27.2490, 8.5.1.1621, 8.5.4.2072,
+  все шаги PASS, кроме
+  `run-epf` (SKIP), перекрёстный XML — PASS; Linux (2026-12-12, прогон
+  выполнен Kimi Code) — те же платформы, все шаги PASS (108 passed),
+  включая `run-epf` (защита от опасных действий отключена строкой в
+  `/opt/1cv8/conf/conf.cfg`); полный прогон на Linux выполнен и в Claude
+  Code. README: матрица проверенных версий обновлена по этим прогонам.
+- Классификатор PyPI: «5 - Production/Stable».
+
 ## [1.0.0rc1] — 2026-12-08
 
 Кандидат в первый стабильный релиз. Интерфейс команд, опций, кодов возврата,
@@ -507,7 +525,8 @@
   Решение: `sandbox_mode = "danger-full-access"` в `~/.codex/config.toml`.
 - `create-ib --type server` — заглушка (v0.1.1 отложен).
 
-[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.0.0rc1...HEAD
+[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guesto/onec-ops/compare/v1.0.0rc1...v1.0.0
 [1.0.0rc1]: https://github.com/guesto/onec-ops/compare/v0.13.0...v1.0.0rc1
 [0.13.0]: https://github.com/guesto/onec-ops/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/guesto/onec-ops/compare/v0.12.1...v0.12.2

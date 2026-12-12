@@ -23,8 +23,7 @@ pipx install --force onec-ops==1.0.0rc1
 
 ## Проверено вживую
 
-Живые тесты `tests/live` (Windows 11 — на 0.13.0, 2026-12-07; изменения
-1.0.0rc1 касаются только подсказки `run-epf` и документации): на каждой
+Живые тесты `tests/live` на 1.0.0rc1: на каждой
 платформе — 33 шага пакетных команд на файловой ИБ (создание, XML и `.cf`,
 проверки, `update-db`, `.dt`, расширения, обработки, файловое хранилище) и
 перекрёстная загрузка XML-выгрузок между платформами.
@@ -34,16 +33,20 @@ pipx install --force onec-ops==1.0.0rc1
 | Windows 11 | 8.3.27.2490 | все шаги PASS, `run-epf` SKIP |
 | Windows 11 | 8.5.1.1621 | все шаги PASS, `run-epf` SKIP |
 | Windows 11 | 8.5.4.2072 | все шаги PASS, `run-epf` SKIP |
-| Linux | 8.5.1.1529 | все шаги PASS, `run-epf` SKIP (на 1.0.0rc1) |
-| Linux | 8.5.4.2072 | 0 FAIL (на 0.13.0), `run-epf` SKIP |
+| Linux | 8.3.27.2490 | все шаги PASS, включая `run-epf` |
+| Linux | 8.5.1.1621 | все шаги PASS, включая `run-epf` |
+| Linux | 8.5.4.2072 | все шаги PASS, включая `run-epf` |
+| Linux | 8.5.1.1529 | все шаги PASS, `run-epf` SKIP (2026-12-08) |
 
-Перекрёстная загрузка XML (Windows 11): выгрузка старой платформы
-загружается на новой; новая на старой останавливается onec-ops до запуска 1С
-с подсказкой про `--platform`.
+Windows 11 — 2026-12-12, Linux — 2026-12-12. Перекрёстная загрузка XML
+(Windows 11): выгрузка старой платформы загружается на новой; новую на
+старой onec-ops останавливает до запуска 1С с подсказкой про `--platform`.
 
-`run-epf` пропущен везде: на стендах не отключена защита от опасных действий
-для тестовых баз (строка `DisableUnsafeActionProtection` в `conf.cfg`). Этот
-шаг — обязательная проверка перед 1.0.0
+`run-epf` на Linux проверен на всех трёх платформах: защита от опасных
+действий для тестовых баз отключена строкой `DisableUnsafeActionProtection`
+в общем `conf.cfg` (`/opt/1cv8/conf/conf.cfg`, каталог из `ConfLocation`).
+На Windows-стенде шаг пропущен — строка там не добавлена. Это закрывает
+обязательную проверку перед 1.0.0
 ([#34](https://github.com/guesto/onec-ops/issues/34)).
 
 ## Подтверждённые особенности платформы
@@ -57,9 +60,11 @@ pipx install --force onec-ops==1.0.0rc1
 
 ## Что проверить на кандидате
 
-- `run-epf` на 8.3.27, 8.5.1 и 8.5.4 со строкой
-  `DisableUnsafeActionProtection=.*onec-ops-live.*` в общем `conf.cfg`
-  (см. `tests/live/README.md`, «run-epf»).
-- Сквозной прогон навыка в Claude Code и Codex.
+Все проверки выполнены:
+
+- ~~`run-epf` на 8.3.27, 8.5.1 и 8.5.4~~ — на Linux 2026-12-12 (строка
+  `DisableUnsafeActionProtection=.*onec-ops-live.*` в общем `conf.cfg`).
+- ~~Сквозной прогон навыка~~ — Codex (Windows 11), Kimi Code и Claude Code
+  (Linux), 2026-12-12.
 
 Полный список изменений — [CHANGELOG.md](CHANGELOG.md).
