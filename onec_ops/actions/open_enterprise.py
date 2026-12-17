@@ -18,6 +18,7 @@ from onec_ops.lib.runner import (
 )
 
 from .base import Action
+from .disable_extensions import add_disable_extension_arguments, disable_extension_args
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,7 @@ class OpenEnterpriseAction(Action):
         parser.add_argument("--execute", type=Path, help="Путь к обработке .epf")
         parser.add_argument("--c", help="Параметр запуска 1С")
         parser.add_argument("--no-wait", action="store_true", help="Не ждать закрытия окна")
+        add_disable_extension_arguments(parser)
 
     def validate(self, ns: argparse.Namespace) -> None:
         """Проверяет ИБ и доступность интерактивного дисплея."""
@@ -62,7 +64,7 @@ class OpenEnterpriseAction(Action):
 
     def build_1c_args(self, ns: argparse.Namespace, ctx: RunContext) -> list[str]:
         """Собирает интерактивную команду 1С."""
-        args = ["ENTERPRISE", *self.ib_args(ns)]
+        args = ["ENTERPRISE", *self.ib_args(ns), *disable_extension_args(ns)]
         if ns.execute:
             args += ["/Execute", str(Path(ns.execute).resolve())]
         if ns.c:

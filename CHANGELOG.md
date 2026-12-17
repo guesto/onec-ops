@@ -7,6 +7,27 @@
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-17
+
+### Added
+
+- Команда `checksum`: контрольная сумма `.cf`/`.cfe` через `ibcmd config checksum`
+  (`ibcmd` рядом с выбранной платформой, информационная база не нужна).
+  Платформа 8.5.4+: на более ранних версиях отказ до запуска с подсказкой
+  про `--platform`. Issue #37.
+- Опция `dump-config --jobs N`: многопоточная выгрузка XML (`-JobsCount` без
+  `-Server`, платформа 8.5.4+; на более ранних — отказ до запуска 1С).
+  Issue #35.
+- Опции `--disable-extension NAME` (можно повторять) и
+  `--disable-all-extensions` у `open-enterprise` и `run-epf` — ключ
+  `/DisableExtensions` запуска клиента без расширений. Ключ принят платформами
+  8.3.27, 8.5.1 и 8.5.4 (проверено вживую); несуществующие имена 1С молча
+  пропускает. Issue #36.
+- Команды `unpack-cf` (`.cf`/`.cfe` → XML, `ibcmd config export`) и
+  `build-cf` (XML → `.cf`/`.cfe`, `ibcmd config import`) без информационной
+  базы. Платформа 8.5.4+: на более ранних ibcmd требует базу автономного
+  сервера. Issue #38.
+
 ## [1.0.0] — 2026-12-12
 
 Первый стабильный релиз. Интерфейс команд, опций, кодов возврата,
@@ -525,7 +546,8 @@
   Решение: `sandbox_mode = "danger-full-access"` в `~/.codex/config.toml`.
 - `create-ib --type server` — заглушка (v0.1.1 отложен).
 
-[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/guesto/onec-ops/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/guesto/onec-ops/compare/v1.0.0rc1...v1.0.0
 [1.0.0rc1]: https://github.com/guesto/onec-ops/compare/v0.13.0...v1.0.0rc1
 [0.13.0]: https://github.com/guesto/onec-ops/compare/v0.12.2...v0.13.0

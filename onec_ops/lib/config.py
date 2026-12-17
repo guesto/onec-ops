@@ -85,6 +85,17 @@ def platform_version(platform_path: Path) -> tuple[int, ...] | None:
     return None
 
 
+def ibcmd_path(platform_path: Path) -> Path:
+    """Путь к ibcmd рядом с исполняемым файлом выбранной платформы.
+
+    Linux: ``/opt/1cv8/x86_64/8.5.4.2072/1cv8`` → ``.../8.5.4.2072/ibcmd``;
+    Windows: ``C:\\Program Files\\1cv8\\<версия>\\bin\\1cv8.exe``
+    → ``...\\bin\\ibcmd.exe``.
+    """
+    name = "ibcmd.exe" if sys.platform == "win32" else "ibcmd"
+    return platform_path.parent / name
+
+
 def _platform_layout() -> tuple[Path, Path]:
     """Каталог с версиями платформы и путь к 1cv8 внутри каталога версии."""
     if sys.platform == "win32":

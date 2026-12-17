@@ -19,37 +19,34 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 ## Правила безопасности
 
 1. **Разрушающие команды** перезаписывают данные или конфигурацию ИБ:
-   `create-ib --force`, `restore-dt`, `load-config`, `load-cf`,
-   `update-db`, `delete-extension`, `repo-bind --force`. Перед запуском скажи
-   пользователю, что именно будет перезаписано, и получи согласие.
+   `create-ib --force`, `restore-dt`, `load-config`, `load-cf`, `update-db`,
+   `delete-extension`, `repo-bind --force`. Скажи, что будет перезаписано, и получи согласие.
 2. Для рабочей базы перед разрушающей командой предложи бэкап:
    `onec-ops dump-dt --ib ... --to ...`.
 3. `--yes` и `--force --yes` пропускают подтверждение — передавай их,
    только если пользователь явно попросил выполнить без вопросов.
 4. Не уверен в аргументах — сначала `--dry-run`: он показывает команду
    1С и не запускает её.
-5. Пароли не повторяй в ответах; неизвестные учётные данные спроси
-   у пользователя, не подбирай.
+5. Пароли не повторяй в ответах; неизвестные учётные данные спроси у пользователя.
 
 ## Дисплей: ЗАПРЕЩЕНО
 
 `onec-ops` сама выбирает режим: есть `DISPLAY` — запуск напрямую;
 нет — `xvfb-run -a -s "-nolisten unix"`; нет и его — ошибка.
 
-- НЕ оборачивай `onec-ops` в `xvfb-run`.
-- НЕ запускай `Xvfb` вручную.
-- НЕ выставляй `DISPLAY` перед вызовом.
+- НЕ оборачивай `onec-ops` в `xvfb-run`, НЕ запускай `Xvfb` вручную,
+  НЕ выставляй `DISPLAY` перед вызовом.
 
 ## Команды
 
-У всех команд, кроме `create-ib` и `install-skill`, обязателен `--ib IB`: каталог, `сервер/имя` или `'Srvr=…;Ref=…;'`.
+У всех команд, кроме `create-ib`, `checksum`, `unpack-cf`, `build-cf` и `install-skill`, обязателен `--ib IB`: каталог, `сервер/имя` или `'Srvr=…;Ref=…;'`.
 
 | Задача | Команда |
 | --- | --- |
 | Создать файловую ИБ | `onec-ops create-ib --type file --path DIR` |
 | Пересоздать ИБ (разрушает) | `onec-ops create-ib --type file --path DIR --force` |
 | Создать серверную ИБ | `onec-ops create-ib --type server --server SRV --ref NAME --db-server DBSRV --db-user U --create-db` |
-| Конфигурация → XML | `onec-ops dump-config --ib IB --to DIR` |
+| Конфигурация → XML | `onec-ops dump-config --ib IB --to DIR [--jobs N] (8.5.4+)` |
 | Выгрузить только нужные объекты | `onec-ops dump-config --ib IB --to DIR --object Catalog.Имя` |
 | XML → конфигурация (разрушает) | `onec-ops load-config --ib IB --from DIR --update-db-cfg` |
 | Загрузить только нужные файлы (разрушает) | `onec-ops load-config --ib IB --from DIR --file Путь/Модуль.bsl` |
@@ -59,6 +56,7 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 | `.cf` → конфигурация (разрушает) | `onec-ops load-cf --ib IB --from base.cf --update-db-cfg` |
 | Расширение → `.cfe` | `onec-ops dump-cf --ib IB --to ext.cfe --extension Имя` |
 | `.cfe` → расширение | `onec-ops load-cf --ib IB --from ext.cfe --extension Имя --update-db-cfg` |
+| Контрольная сумма .cf/.cfe (8.5.4+) | `onec-ops checksum --file FILE` |
 | Применить загруженную конфигурацию к БД (разрушает) | `onec-ops update-db --ib IB` |
 | Список расширений | `onec-ops list-extensions --ib IB` |
 | Можно ли применить расширение | `onec-ops check-extension --ib IB --extension Имя` |
@@ -78,20 +76,22 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 | Открыть клиент 1С | `onec-ops open-enterprise --ib IB [--execute file.epf]` |
 
 - `.cfe` требует `--extension Имя`; для `.cf` эта опция запрещена.
-- `check-modules` и `check-config` базу не меняют. Без `--mode` проверяются все
-  режимы: не сужайте их без причины, `--mode server` не видит ошибки клиентского
-  кода, а `--mode thin-client` — серверного. Код 1 и «Найдены замечания 1С» —
-  результат проверки, а не сбой запуска.
+- `check-modules` и `check-config` базу не меняют; без `--mode` проверяются все
+  режимы. Код 1 и «Найдены замечания 1С» — результат проверки, а не сбой.
 - Частичная загрузка не обновляет `ConfigDumpInfo.xml`. Список нельзя сочетать
   с `--all-extensions`.
 - `dump-config` / `load-config`: расширение — `--extension Имя`,
   все расширения при выгрузке — `--all-extensions`.
-- Без `--update-db-cfg` загрузка не применяет конфигурацию к БД — тогда
-  `update-db`. Он удаляет из БД объекты, убранные из конфигурации, вместе
-  с данными, без вопросов.
+- `onec-ops checksum` считает контрольную сумму файла `.cf`/`.cfe` через
+  `ibcmd config checksum` (платформа 8.5.4+; на .epf/.erf ibcmd падает —
+  ошибка платформы, см. troubleshooting).
+- `onec-ops unpack-cf` / `onec-ops build-cf` конвертируют `.cf`/`.cfe` ↔ XML
+  через ibcmd без информационной базы (платформа 8.5.4+).
+- `open-enterprise` и `run-epf` принимают `--disable-all-extensions` и
+  `--disable-extension Имя` (ключ `/DisableExtensions`, платформа 8.3.27+).
+- Без `--update-db-cfg` загрузка не применяется к БД — тогда `update-db` (удаляет убранные из конфигурации объекты с данными).
 - `restore-dt`, `create-ib --force`, `delete-extension` спрашивают `Y`;
-  без терминала нужны `--force --yes` (`restore-dt`, `create-ib`) или
-  `--yes` (`delete-extension`) — см. правило безопасности 3.
+  без терминала нужны `--force --yes` или `--yes` — см. правило 3.
 
 Синтаксис и все параметры: [references/commands.md](references/commands.md).
 
@@ -129,8 +129,8 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 - Код 0 — успех. Код 1 — ошибка: после строки «1С завершилась с ненулевым
   кодом» идёт текст 1С с причиной — читай его, не гадай.
 - Код 2 — ошибка аргументов (`unrecognized arguments`, нет обязательного).
-- Журнал пишется в stderr. В stdout пишут только `list-extensions`
-  (имена расширений по одному в строке) и `run-epf` (сообщения обработки).
+- Журнал пишется в stderr. В stdout пишут только `list-extensions`,
+  `run-epf` и `checksum` (имена, сообщения обработки и контрольная сумма).
 
 ## Хранилище
 

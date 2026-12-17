@@ -19,7 +19,7 @@ CLI-утилита и Agent Skill для автоматизации пакетн
 - Клиент-серверные ИБ во всех командах: `--ib сервер/имя` или `--ib 'Srvr=…;Ref=…;'`.
 - Платформа 8.5.4: проверены пакетные команды на файловой и серверной ИБ;
   `--format` и формат XML-выгрузки 2.22 учитываются до запуска 1С.
-- `dump-config` / `load-config` — выгрузка и загрузка конфигурации в XML, в том числе частичная.
+- `dump-config` / `load-config` — выгрузка и загрузка конфигурации в XML, в том числе частичная; многопоточная выгрузка `dump-config --jobs N` (платформа 8.5.4+).
 - `check-modules` / `check-config` — проверка модулей и конфигурации.
 - `dump-cf` / `load-cf` — конфигурация `.cf` и расширения `.cfe` с `--extension`.
 - `open-designer` / `open-enterprise` — открыть Конфигуратор или клиент 1С.
@@ -30,6 +30,9 @@ CLI-утилита и Agent Skill для автоматизации пакетн
 - `repo-unbind` / `repo-delete` — отключение базы от хранилища и удаление файлового хранилища.
 - `list-extensions` / `check-extension` / `delete-extension` — список, проверка и удаление расширений.
 - `update-db` — применение загруженной конфигурации к базе данных.
+- `checksum` — контрольная сумма `.cf`/`.cfe` через `ibcmd config checksum` (платформа 8.5.4+), без информационной базы.
+- `unpack-cf` / `build-cf` — конвертация XML ↔ `.cf`/`.cfe` без информационной базы через `ibcmd config export/import` (платформа 8.5.4+).
+- `open-enterprise` / `run-epf`: запуск клиента без расширений (`--disable-extension`, `--disable-all-extensions`, ключ `/DisableExtensions`).
 - `install-skill` — установка и проверка Agent Skill у агентов.
 - Пакет в PyPI: `pipx install onec-ops`.
 
@@ -633,8 +636,8 @@ onec-ops следует [Semantic Versioning](https://semver.org/lang/ru/). До
 - имена команд, их параметры и общие параметры, значения по умолчанию;
 - коды возврата: 0 — успех, 1 — ошибка проверки или 1С, 2 — ошибка
   аргументов, 130 — прервано пользователем;
-- stdout: пишут только `list-extensions` (имена расширений по одному в строке)
-  и `run-epf` (сообщения обработки); журнал идёт в stderr;
+- stdout: пишут только `list-extensions` (имена расширений), `run-epf`
+  (сообщения обработки) и `checksum` (контрольная сумма); журнал — в stderr;
 - переменные окружения `ONEC_OPS_PLATFORM`, `ONEC_OPS_IB_USER`,
   `ONEC_OPS_IB_PASSWORD`, `ONEC_OPS_DB_PASSWORD`, `ONEC_OPS_CLUSTER_PASSWORD`;
 - ключ `platform` в TOML-конфиге и путь конфига по умолчанию;

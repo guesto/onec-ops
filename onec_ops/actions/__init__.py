@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from .base import Action
+from .build_cf import BuildCfAction
 from .check_extension import CheckExtensionAction
 from .check_modules import CheckConfigAction, CheckModulesAction
+from .checksum import ChecksumAction
 from .create_ib_file import CreateIbFileAction
 from .delete_extension import DeleteExtensionAction
 from .dump_cf import DumpCfAction
@@ -25,6 +27,7 @@ from .repo_unbind import RepoUnbindAction
 from .repo_update import RepoUpdateAction
 from .restore_dt import RestoreDtAction
 from .run_epf import RunEpfAction
+from .unpack_cf import UnpackCfAction
 from .update_db import UpdateDbAction
 
 
@@ -55,4 +58,7 @@ def get_actions() -> list[Action]:
         UpdateDbAction(),
         CheckModulesAction(),
         CheckConfigAction(),
+        ChecksumAction(),
+        UnpackCfAction(),
+        BuildCfAction(),
     ]

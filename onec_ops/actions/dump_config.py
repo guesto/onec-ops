@@ -25,6 +25,37 @@ _FORMAT_VALUES = {"hierarchical": "Hierarchical", "plain": "Plain"}
 # с «Plain» получается иерархическая выгрузка с кодом 0.
 _NO_FORMAT_SINCE = (8, 5, 4)
 
+# С 8.5.4 -JobsCount работает без -Server: выгрузка многопоточна и на клиенте.
+# На 8.5.1 и 8.3.27 1С отвечает «Ключ -jobCount может использоваться только
+# совместно с ключем выгрузки на сервере».
+_JOBS_SINCE = (8, 5, 4)
+
+
+def _positive_int(value: str) -> int:
+    """Тип argparse для --jobs: целое число ≥ 1 (иначе ошибка использования, код 2)."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"ожидается целое число: {value}") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"ожидается целое число ≥ 1: {value}")
+    return number
+
+
+def jobs_args(ns: argparse.Namespace, ctx: RunContext) -> list[str]:
+    """Ключ -JobsCount для 8.5.4+; на более ранней известной платформе — отказ."""
+    if not getattr(ns, "jobs", None):
+        return []
+    version = platform_version(ctx.platform_path)
+    if version is None or version[:3] >= _JOBS_SINCE:
+        return ["-JobsCount", str(ns.jobs)]
+    shown = ".".join(map(str, version))
+    raise OneCOpsError(
+        f"Многопоточная выгрузка без сервера (-JobsCount) появилась в платформе 8.5.4, "
+        f"выбрана {shown}: 1С ответила бы «Ключ -jobCount может использоваться только "
+        "совместно с ключем выгрузки на сервере». Укажите платформу 8.5.4+ через --platform."
+    )
+
 
 def format_args(ns: argparse.Namespace, ctx: RunContext, *, quiet: bool = False) -> list[str]:
     """Ключ -Format для выбранной платформы; plain на 8.5.4+ — ошибка до запуска 1С."""
@@ -64,6 +95,11 @@ class DumpConfigAction(Action):
             default=None,
             help="Формат выгрузки. По умолчанию hierarchical. plain не "
             "поддерживается с платформы 8.5.4.",
+        )
+        parser.add_argument(
+            "--jobs",
+            type=_positive_int,
+            help="Многопоточная выгрузка: число потоков (только платформа 8.5.4+)",
         )
         parser.add_argument("--extension", help="Имя расширения конфигурации")
         parser.add_argument(
@@ -106,6 +142,7 @@ class DumpConfigAction(Action):
             str(Path(ns.to).resolve()),
         ]
         args += format_args(ns, ctx)
+        args += jobs_args(ns, ctx)
         list_path = getattr(ns, "partial_list_path", None)
         if list_path is not None:
             args += ["-listFile", str(list_path)]

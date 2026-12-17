@@ -100,6 +100,36 @@ def test_build_1c_args_base(ns, ctx):
     assert OpenEnterpriseAction().build_1c_args(ns, ctx) == ["ENTERPRISE", "/F", str(ns.ib)]
 
 
+def test_build_1c_args_disable_all_extensions(ns, ctx):
+    ns.disable_all_extensions = True
+    assert OpenEnterpriseAction().build_1c_args(ns, ctx) == [
+        "ENTERPRISE",
+        "/F",
+        str(ns.ib),
+        "/DisableExtensions",
+        "-AllExtensions",
+    ]
+
+
+def test_build_1c_args_disable_extension_list(ns, ctx):
+    ns.disable_extension = ["One", "Two"]
+    assert OpenEnterpriseAction().build_1c_args(ns, ctx) == [
+        "ENTERPRISE",
+        "/F",
+        str(ns.ib),
+        "/DisableExtensions",
+        "One,Two",
+    ]
+
+
+def test_disable_extension_options_mutually_exclusive(ns):
+    parser = argparse.ArgumentParser()
+    OpenEnterpriseAction().add_arguments(parser)
+    with pytest.raises(SystemExit) as err:
+        parser.parse_args(["--disable-extension", "One", "--disable-all-extensions"])
+    assert err.value.code == 2
+
+
 def test_command_args_with_ib_user_password(ns, ctx):
     ns.ib_user = "Admin"
     ns.ib_password = "secret"
