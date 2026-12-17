@@ -205,3 +205,42 @@ def test_cli_plain_on_854_does_not_start_1c(tmp_path, mocker, caplog):
     run.assert_not_called()
     assert "удалён в платформе 8.5.4" in caplog.text
     assert not (tmp_path / "xml").exists()
+
+
+# --jobs
+
+
+def test_build_1c_args_jobs_on_854(tmp_path):
+    ns = _namespace(tmp_path, jobs=4)
+    platform = tmp_path / "8.5.4.2072" / "1cv8"
+    args = DumpConfigAction().build_1c_args(ns, RunContext(platform))
+    assert args[-2:] == ["-JobsCount", "4"]
+
+
+def test_build_1c_args_jobs_before_854_rejected(tmp_path):
+    ns = _namespace(tmp_path, jobs=4)
+    platform = tmp_path / "8.5.1.1621" / "1cv8"
+    with pytest.raises(OneCOpsError, match="8.5.4"):
+        DumpConfigAction().build_1c_args(ns, RunContext(platform))
+
+
+def test_build_1c_args_jobs_unknown_platform_passed(tmp_path):
+    """Версия не видна из пути: ключ передаётся, решает сама 1С."""
+    ns = _namespace(tmp_path, jobs=4)
+    args = DumpConfigAction().build_1c_args(ns, RunContext(tmp_path / "1cv8"))
+    assert args[-2:] == ["-JobsCount", "4"]
+
+
+def test_build_1c_args_without_jobs(tmp_path):
+    ns = _namespace(tmp_path)
+    args = DumpConfigAction().build_1c_args(ns, RunContext(tmp_path / "1cv8"))
+    assert "-JobsCount" not in args
+
+
+def test_jobs_parser_requires_positive_int(tmp_path):
+    parser = argparse.ArgumentParser()
+    DumpConfigAction().add_arguments(parser)
+    for bad in ("0", "-1", "abc"):
+        with pytest.raises(SystemExit) as err:
+            parser.parse_args(["--to", str(tmp_path / "xml"), "--jobs", bad])
+        assert err.value.code == 2
