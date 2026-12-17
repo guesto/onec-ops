@@ -136,6 +136,41 @@ def test_build_args_empty_param_kept(ib, epf, tmp_path):
     assert "/Out" not in args
 
 
+def test_build_args_disable_all_extensions(ib, epf, tmp_path):
+    ns = _ns("--epf", str(epf), "--disable-all-extensions", ib=ib)
+    ns.out_file = None
+    args = RunEpfAction().build_1c_args(ns, RunContext(tmp_path / "1cv8"))
+    assert args[5:7] == ["/DisableExtensions", "-AllExtensions"]
+
+
+def test_build_args_disable_extension_list(ib, epf, tmp_path):
+    ns = _ns(
+        "--epf",
+        str(epf),
+        "--disable-extension",
+        "One",
+        "--disable-extension",
+        "Two",
+        ib=ib,
+    )
+    ns.out_file = None
+    args = RunEpfAction().build_1c_args(ns, RunContext(tmp_path / "1cv8"))
+    assert args[5:7] == ["/DisableExtensions", "One,Two"]
+
+
+def test_disable_extension_options_mutually_exclusive(ib, epf):
+    with pytest.raises(SystemExit) as err:
+        _ns(
+            "--epf",
+            str(epf),
+            "--disable-extension",
+            "One",
+            "--disable-all-extensions",
+            ib=ib,
+        )
+    assert err.value.code == 2
+
+
 def test_success_prints_messages(cli, epf, mocker, capsys):
     run = mocker.patch("onec_ops.lib.runner._execute", side_effect=_fake_run(0, "Готово: 3"))
 

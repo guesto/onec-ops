@@ -17,6 +17,7 @@ from onec_ops.lib.runner import RunContext
 from onec_ops.lib.unsafe_protection import disabled_by, suggested_line, target_file
 
 from .base import Action
+from .disable_extensions import add_disable_extension_arguments, disable_extension_args
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ class RunEpfAction(Action):
             action="store_true",
             help="Запускать без --ib-user / --os-auth, даже если conf.cfg не отключает защиту",
         )
+        add_disable_extension_arguments(parser)
 
     def validate(self, ns: argparse.Namespace) -> None:
         """Проверяет ИБ и файл обработки."""
@@ -128,6 +130,7 @@ class RunEpfAction(Action):
             *self.ib_args(ns),
             "/DisableStartupDialogs",
             "/DisableStartupMessages",
+            *disable_extension_args(ns),
             "/Execute",
             str(Path(ns.epf).resolve()),
         ]
