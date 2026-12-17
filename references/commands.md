@@ -259,6 +259,7 @@ onec-ops create-ib --type file --path /tmp/test-ib --force --yes
 
 ```sh
 onec-ops dump-config --ib PATH --to PATH [--format {hierarchical,plain}]
+                     [--jobs N]
                      [--extension NAME | --all-extensions]
                      [--object NAME ... | --list-file FILE]
 ```
@@ -271,6 +272,7 @@ onec-ops dump-config --ib PATH --to PATH [--format {hierarchical,plain}]
 --object NAME           Выгрузить только этот объект, можно повторять
 --list-file FILE        Файл со списком объектов (UTF-8, по одному в строке)
 --format FORMAT         hierarchical (по умолчанию) или plain (до 8.5.4)
+--jobs N                Многопоточная выгрузка: число потоков ≥ 1 (только платформа 8.5.4+)
 --extension NAME        Выгрузить одно расширение
 --all-extensions        Выгрузить все расширения
 ```
@@ -299,6 +301,11 @@ onec-ops dump-config --ib ./base1c --to ./xml --object Catalog.Справочн�
 6. С платформы 8.5.4 плоского формата нет, а `-Format` 1С молча пропускает:
    `--format plain` отклоняется до запуска 1С, `--format hierarchical` не передаётся.
    Версия платформы берётся из пути к `1cv8` (каталог вида `8.5.4.2072`).
+7. `--jobs N` передаётся как `-JobsCount N` (многопоточная выгрузка работает
+   на компьютере клиента с 8.5.4). Если версия платформы известна и раньше
+   8.5.4, команда отклоняется до запуска 1С: платформа ответила бы «Ключ
+   -jobCount может использоваться только совместно с ключем выгрузки на
+   сервере». При неизвестной версии ключ передаётся, решает сама 1С.
 
 ### Примеры
 
@@ -312,6 +319,9 @@ onec-ops dump-config --ib ./base1c --to ./xml --format plain
 # Одно расширение или все расширения
 onec-ops dump-config --ib ./base1c --to ./extension --extension MyExtension
 onec-ops dump-config --ib ./base1c --to ./extensions --all-extensions
+
+# Многопоточная выгрузка (платформа 8.5.4+)
+onec-ops dump-config --ib ./base1c --to ./xml --jobs 8
 
 # Показать команду без запуска 1С
 onec-ops --ib ./base1c --dry-run dump-config --to ./xml
@@ -533,7 +543,8 @@ onec-ops --ib ./base1c --dry-run open-designer
 ### Синтаксис
 
 ```sh
-onec-ops open-enterprise --ib PATH [--ib-user NAME] [--ib-password PWD] [--execute PATH] [--c PARAM] [--no-wait]
+onec-ops open-enterprise --ib PATH [--ib-user NAME] [--ib-password PWD] [--execute PATH] [--c PARAM]
+                         [--disable-extension NAME ... | --disable-all-extensions] [--no-wait]
 ```
 
 ### Параметры
@@ -544,6 +555,8 @@ onec-ops open-enterprise --ib PATH [--ib-user NAME] [--ib-password PWD] [--execu
 --ib-password PWD       Пароль пользователя ИБ (общий параметр)
 --execute PATH          Обработка для запуска через /Execute (абсолютный путь)
 --c PARAM               Параметр запуска /C
+--disable-extension NAME  Не применять расширение NAME (/DisableExtensions); можно повторять
+--disable-all-extensions  Не применять расширения вообще (/DisableExtensions -AllExtensions)
 --no-wait               Вернуть управление сразу после запуска процесса
 ```
 
@@ -560,12 +573,20 @@ onec-ops open-enterprise --ib PATH [--ib-user NAME] [--ib-password PWD] [--execu
 
 Передаёт `ENTERPRISE /F <ib>` и необязательные `/N`, `/P`. Для обработки добавляет `/Execute <абсолютный путь>`, для параметра — `/C`. Пароль маскируется в журнале команды.
 
+`--disable-extension` и `--disable-all-extensions` взаимно исключают друг
+друга и передаются как `/DisableExtensions <имя1,имя2>` или
+`/DisableExtensions -AllExtensions`. Ключ принят платформами 8.3.27, 8.5.1 и
+8.5.4 (проверено вживую, 2026-12-17); имена расширений, которых в базе нет, 1С
+молча пропускает. Удобно, чтобы понять, виновато ли расширение в ошибке.
+
 ### Примеры
 
 ```sh
 onec-ops open-enterprise --ib ./base1c
 onec-ops open-enterprise --ib ./base1c --no-wait
 onec-ops open-enterprise --ib ./base1c --execute ./task.epf --c "параметр"
+onec-ops open-enterprise --ib ./base1c --disable-all-extensions
+onec-ops open-enterprise --ib ./base1c --disable-extension Патч_1С --disable-extension Самописка
 onec-ops --ib ./base1c --dry-run open-enterprise
 ```
 
@@ -577,7 +598,8 @@ onec-ops --ib ./base1c --dry-run open-enterprise
 ### Синтаксис
 
 ```sh
-onec-ops run-epf --ib PATH --epf PATH [--param STRING] [--ib-user NAME] [--ib-password PWD] [--os-auth] [--timeout SEC]
+onec-ops run-epf --ib PATH --epf PATH [--param STRING] [--ib-user NAME] [--ib-password PWD] [--os-auth]
+               [--disable-extension NAME ... | --disable-all-extensions] [--timeout SEC]
 ```
 
 ### Параметры
@@ -589,6 +611,8 @@ onec-ops run-epf --ib PATH --epf PATH [--param STRING] [--ib-user NAME] [--ib-pa
 --ib-user NAME          Пользователь ИБ (общий параметр)
 --ib-password PWD       Пароль пользователя ИБ (общий параметр)
 --os-auth               Аутентификация ОС (общий параметр)
+--disable-extension NAME  Не применять расширение NAME (/DisableExtensions); можно повторять
+--disable-all-extensions  Не применять расширения вообще (/DisableExtensions -AllExtensions)
 --timeout SEC           Таймаут, по умолчанию 120 с (у остальных команд 600)
 --skip-protection-check Не проверять conf.cfg при запуске без --ib-user / --os-auth
 ```
@@ -603,7 +627,8 @@ onec-ops run-epf --ib PATH --epf PATH [--param STRING] [--ib-user NAME] [--ib-pa
    безопасности» неизбежно, ждать таймаута незачем. В `--dry-run` — только WARNING.
    `--skip-protection-check` отключает проверку.
 3. Передаёт `ENTERPRISE /F <ib> [/N /P | /WA+] /DisableStartupDialogs /DisableStartupMessages
-   /Execute <абсолютный путь> [/C <параметр>] /Out <временный файл>`.
+   [/DisableExtensions …] /Execute <абсолютный путь> [/C <параметр>] /Out <временный файл>`.
+   Опции отключения расширений — как у [open-enterprise](#open-enterprise).
 4. Окружение выбирается как у пакетных команд: Windows и Linux с `DISPLAY` —
    напрямую (окно видно на экране), Linux без `DISPLAY` — `xvfb-run`.
 5. Ждёт, пока клиент завершится. Обработка должна сама вызвать
@@ -626,6 +651,7 @@ onec-ops run-epf --ib PATH --epf PATH [--param STRING] [--ib-user NAME] [--ib-pa
 ```sh
 onec-ops --ib ./test-ib --ib-user Тест run-epf --epf ./check.epf
 onec-ops --ib ./test-ib --ib-user Тест run-epf --epf ./fill.epf --param "2026-11-01" --timeout 600
+onec-ops --ib ./test-ib --ib-user Тест run-epf --epf ./check.epf --disable-all-extensions
 onec-ops --ib ./test-ib --dry-run run-epf --epf ./check.epf
 ```
 
@@ -1306,6 +1332,71 @@ onec-ops checksum --file PATH
 ```sh
 onec-ops checksum --file ./build/base.cf
 onec-ops --platform /opt/1cv8/x86_64/8.5.4.2072/1cv8 checksum --file ./ext.cfe
+```
+
+## unpack-cf
+
+Выгружает `.cf`/`.cfe` в каталог XML (`ibcmd config export`) без информационной
+базы. Платформа 8.5.4+: на 8.5.1 и 8.3.27 ibcmd требует базу автономного
+сервера, onec-ops отказывает до запуска с подсказкой про `--platform`.
+
+### Синтаксис
+
+```sh
+onec-ops unpack-cf --from PATH --to DIR
+```
+
+### Параметры
+
+```text
+--from PATH     Файл .cf или .cfe (обязательный)
+--to DIR        Каталог для XML; создаётся, включая родительские каталоги
+```
+
+### Поведение
+
+1. Если версия платформы видна из пути и раньше 8.5.4 — отказ до запуска
+   (см. выше). При неизвестной версии решает сам ibcmd.
+2. ibcmd ищется рядом с исполняемым файлом платформы (на Windows —
+   `ibcmd.exe` рядом с `1cv8.exe`); его отсутствие — ошибка до запуска.
+3. Выгрузка идёт как есть: `ConfigDumpInfo.xml` и формат XML — на стороне
+   ibcmd. Для выгрузки из ИБ используйте `dump-config`.
+4. `--ib`, `--ib-user`, `--ib-password`, `--os-auth` неприменимы.
+
+```sh
+onec-ops unpack-cf --from ./build/base.cf --to ./xml
+onec-ops unpack-cf --from ./build/ext.cfe --to ./xml-ext
+```
+
+## build-cf
+
+Собирает `.cf`/`.cfe` из каталога (или архива) XML (`ibcmd config import`)
+без информационной базы. Платформа 8.5.4+; версионные ограничения и поиск
+ibcmd — как у [unpack-cf](#unpack-cf).
+
+### Синтаксис
+
+```sh
+onec-ops build-cf --from DIR --to PATH
+```
+
+### Параметры
+
+```text
+--from DIR      Каталог (или архив) с XML конфигурации (обязательный)
+--to PATH       Файл .cf или .cfe (обязательный)
+```
+
+### Поведение
+
+1. Проверки версии платформы и ibcmd — как у unpack-cf.
+2. Собранный файл перезаписывается без вопросов, если существует.
+3. Для загрузки в ИБ собранный файл используйте с `load-cf`.
+4. `--ib`, `--ib-user`, `--ib-password`, `--os-auth` неприменимы.
+
+```sh
+onec-ops build-cf --from ./xml --to ./build/base.cf
+onec-ops build-cf --from ./xml-ext --to ./build/ext.cfe
 ```
 
 ## install-skill
