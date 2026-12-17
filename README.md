@@ -634,8 +634,8 @@ onec-ops следует [Semantic Versioning](https://semver.org/lang/ru/). До
 - имена команд, их параметры и общие параметры, значения по умолчанию;
 - коды возврата: 0 — успех, 1 — ошибка проверки или 1С, 2 — ошибка
   аргументов, 130 — прервано пользователем;
-- stdout: пишут только `list-extensions` (имена расширений по одному в строке)
-  и `run-epf` (сообщения обработки); журнал идёт в stderr;
+- stdout: пишут только `list-extensions` (имена расширений), `run-epf`
+  (сообщения обработки) и `checksum` (контрольная сумма); журнал — в stderr;
 - переменные окружения `ONEC_OPS_PLATFORM`, `ONEC_OPS_IB_USER`,
   `ONEC_OPS_IB_PASSWORD`, `ONEC_OPS_DB_PASSWORD`, `ONEC_OPS_CLUSTER_PASSWORD`;
 - ключ `platform` в TOML-конфиге и путь конфига по умолчанию;
