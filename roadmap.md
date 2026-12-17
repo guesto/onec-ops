@@ -578,6 +578,15 @@ v0.4.0, v0.5.0, v0.5.1, v0.5.2, v0.5.3, v0.6.0, v0.7.0, v0.8.0, v0.8.1, v0.8.2, 
   (#27): «Конфигурация не пустая!» возникало на любой непустой базе, потому что
   ключи `-forceReplaceCfg` и `-forceBindAlreadyBindedUser` стояли после
   `/ConfigurationRepositoryP` и 1С их игнорировала.
+- [#54](https://github.com/guesto/onec-ops/issues/54) `unpack-cf` / `build-cf`:
+  `--threads N` (паритет с `dump-config --jobs`) — кандидат в 1.2.0.
+- [#55](https://github.com/guesto/onec-ops/issues/55) `checksum` для `.epf`/`.erf` —
+  заблокировано багом платформы ([#53](https://github.com/guesto/onec-ops/issues/53)).
+- Проверки после 1.1.0: [#51](https://github.com/guesto/onec-ops/issues/51)
+  живые тесты на Windows-стенде, [#52](https://github.com/guesto/onec-ops/issues/52)
+  семантика `/DisableExtensions` вживую.
+- Стенды: [#56](https://github.com/guesto/onec-ops/issues/56) серверные ИБ на
+  MS SQL, [#57](https://github.com/guesto/onec-ops/issues/57) `--os-auth` вживую.
 
 ---
 
