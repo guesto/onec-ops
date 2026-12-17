@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-17
+
 ### Added
 
 - Команда `checksum`: контрольная сумма `.cf`/`.cfe` через `ibcmd config checksum`
@@ -544,7 +546,8 @@
   Решение: `sandbox_mode = "danger-full-access"` в `~/.codex/config.toml`.
 - `create-ib --type server` — заглушка (v0.1.1 отложен).
 
-[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/guesto/onec-ops/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/guesto/onec-ops/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/guesto/onec-ops/compare/v1.0.0rc1...v1.0.0
 [1.0.0rc1]: https://github.com/guesto/onec-ops/compare/v0.13.0...v1.0.0rc1
 [0.13.0]: https://github.com/guesto/onec-ops/compare/v0.12.2...v0.13.0
