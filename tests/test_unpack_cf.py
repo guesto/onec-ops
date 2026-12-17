@@ -9,6 +9,7 @@ import pytest
 
 from onec_ops.actions.unpack_cf import UnpackCfAction
 from onec_ops.cli import build_parser, main
+from onec_ops.lib.config import ibcmd_path
 from onec_ops.lib.exceptions import OneCFailed, OneCOpsError, PlatformNotFound
 
 
@@ -22,12 +23,13 @@ def cf(tmp_path):
 def _make_platform(tmp_path, mocker, version_dir: str, with_ibcmd: bool = True):
     directory = tmp_path / version_dir
     directory.mkdir(exist_ok=True)
+    platform = directory / "1cv8"
     if with_ibcmd:
-        tool = directory / "ibcmd"
+        tool = ibcmd_path(platform)
         tool.touch()
         tool.chmod(0o755)
-    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=directory / "1cv8")
-    return directory / "1cv8"
+    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=platform)
+    return platform
 
 
 @pytest.fixture
@@ -95,7 +97,7 @@ def test_execute_runs_export(cf, platform_854, run, tmp_path):
     UnpackCfAction().execute(ns)
     assert target.is_dir()
     command = run.call_args.args[0]
-    assert command[0].endswith("ibcmd")
+    assert Path(command[0]).stem == "ibcmd"
     assert command[1:3] == ["config", "export"]
     assert f"--file={cf}" in command
     assert str(target) in command

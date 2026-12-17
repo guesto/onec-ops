@@ -10,6 +10,7 @@ import pytest
 
 from onec_ops.actions.checksum import ChecksumAction
 from onec_ops.cli import build_parser, main
+from onec_ops.lib.config import ibcmd_path
 from onec_ops.lib.exceptions import OneCFailed, OneCOpsError, PlatformNotFound
 
 HASH = "7122822ddde0a2737bd8950cdaf56a1670e11d94ad614d87e1c6af9a9599a253"
@@ -26,12 +27,13 @@ def _make_platform(tmp_path, mocker, version_dir: str, with_ibcmd: bool = True):
     """Фиктивная платформа: каталог версии, исполняемый ibcmd рядом с 1cv8."""
     directory = tmp_path / version_dir
     directory.mkdir(exist_ok=True)
+    platform = directory / "1cv8"
     if with_ibcmd:
-        tool = directory / "ibcmd"
+        tool = ibcmd_path(platform)
         tool.touch()
         tool.chmod(0o755)
-    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=directory / "1cv8")
-    return directory / "1cv8"
+    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=platform)
+    return platform
 
 
 @pytest.fixture
@@ -99,7 +101,7 @@ def test_execute_prints_hash(cf, platform_854, run, capsys):
     action.execute(ns)
     assert capsys.readouterr().out == f"{HASH}\n"
     command = run.call_args.args[0]
-    assert command[0].endswith("ibcmd")
+    assert Path(command[0]).stem == "ibcmd"
     assert command[1:] == ["config", "checksum", str(cf)]
 
 
@@ -118,10 +120,11 @@ def test_execute_old_platform_rejected(cf, tmp_path, mocker, run):
 
 def test_execute_unknown_version_runs(cf, tmp_path, mocker, run, capsys):
     """Путь без каталога версии: решает сам ibcmd, запуск не блокируем."""
-    tool = tmp_path / "ibcmd"
+    platform = tmp_path / "1cv8"
+    tool = ibcmd_path(platform)
     tool.touch()
     tool.chmod(0o755)
-    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=tmp_path / "1cv8")
+    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=platform)
     run.return_value = _completed(stdout=HASH)
     ChecksumAction().execute(_ns(cf))
     assert capsys.readouterr().out.strip() == HASH
