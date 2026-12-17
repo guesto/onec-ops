@@ -42,7 +42,7 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 
 ## Команды
 
-У всех команд, кроме `create-ib` и `install-skill`, обязателен `--ib IB`: каталог, `сервер/имя` или `'Srvr=…;Ref=…;'`.
+У всех команд, кроме `create-ib`, `checksum` и `install-skill`, обязателен `--ib IB`: каталог, `сервер/имя` или `'Srvr=…;Ref=…;'`.
 
 | Задача | Команда |
 | --- | --- |
@@ -59,6 +59,7 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 | `.cf` → конфигурация (разрушает) | `onec-ops load-cf --ib IB --from base.cf --update-db-cfg` |
 | Расширение → `.cfe` | `onec-ops dump-cf --ib IB --to ext.cfe --extension Имя` |
 | `.cfe` → расширение | `onec-ops load-cf --ib IB --from ext.cfe --extension Имя --update-db-cfg` |
+| Контрольная сумма .cf/.cfe (8.5.4+) | `onec-ops checksum --file FILE` |
 | Применить загруженную конфигурацию к БД (разрушает) | `onec-ops update-db --ib IB` |
 | Список расширений | `onec-ops list-extensions --ib IB` |
 | Можно ли применить расширение | `onec-ops check-extension --ib IB --extension Имя` |
@@ -78,20 +79,19 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 | Открыть клиент 1С | `onec-ops open-enterprise --ib IB [--execute file.epf]` |
 
 - `.cfe` требует `--extension Имя`; для `.cf` эта опция запрещена.
-- `check-modules` и `check-config` базу не меняют. Без `--mode` проверяются все
-  режимы: не сужайте их без причины, `--mode server` не видит ошибки клиентского
-  кода, а `--mode thin-client` — серверного. Код 1 и «Найдены замечания 1С» —
-  результат проверки, а не сбой запуска.
+- `check-modules` и `check-config` базу не меняют; без `--mode` проверяются все
+  режимы. Код 1 и «Найдены замечания 1С» — результат проверки, а не сбой.
 - Частичная загрузка не обновляет `ConfigDumpInfo.xml`. Список нельзя сочетать
   с `--all-extensions`.
 - `dump-config` / `load-config`: расширение — `--extension Имя`,
   все расширения при выгрузке — `--all-extensions`.
+- `onec-ops checksum` считает контрольную сумму файла `.cf`/`.cfe` через
+  `ibcmd config checksum` (платформа 8.5.4+; на .epf/.erf ibcmd падает —
+  ошибка платформы, см. troubleshooting).
 - Без `--update-db-cfg` загрузка не применяет конфигурацию к БД — тогда
-  `update-db`. Он удаляет из БД объекты, убранные из конфигурации, вместе
-  с данными, без вопросов.
+  `update-db`: он удаляет из БД убранные из конфигурации объекты с данными.
 - `restore-dt`, `create-ib --force`, `delete-extension` спрашивают `Y`;
-  без терминала нужны `--force --yes` (`restore-dt`, `create-ib`) или
-  `--yes` (`delete-extension`) — см. правило безопасности 3.
+  без терминала нужны `--force --yes` или `--yes` — см. правило 3.
 
 Синтаксис и все параметры: [references/commands.md](references/commands.md).
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from .base import Action
 from .check_extension import CheckExtensionAction
 from .check_modules import CheckConfigAction, CheckModulesAction
+from .checksum import ChecksumAction
 from .create_ib_file import CreateIbFileAction
 from .delete_extension import DeleteExtensionAction
 from .dump_cf import DumpCfAction
@@ -55,4 +56,5 @@ def get_actions() -> list[Action]:
         UpdateDbAction(),
         CheckModulesAction(),
         CheckConfigAction(),
+        ChecksumAction(),
     ]

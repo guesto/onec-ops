@@ -96,7 +96,8 @@ Add-Content -Encoding utf8 "C:\Program Files\1cv8\conf\conf.cfg" "`r`nDisableUns
 `test_platforms.py` по порядку, для каждой платформы: `create-ib` (в том числе
 путь с пробелом и `--force`), `--dry-run`, `dump-config` / `load-config`,
 `--format plain` (на 8.5.4 — отказ), `check-modules`, `check-config`,
-`update-db`, `dump-cf` / `load-cf`, `dump-dt` / `restore-dt`, расширения,
+`update-db`, `dump-cf` / `load-cf`, `checksum` (на платформах до 8.5.4 —
+отказ до запуска), `dump-dt` / `restore-dt`, расширения,
 `dump-epf` / `load-epf` / `run-epf`, файловое хранилище от `repo-create` до
 `repo-delete`. Если шаг не прошёл, зависящие от него пропускаются.
 

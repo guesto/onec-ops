@@ -30,6 +30,7 @@ CLI-утилита и Agent Skill для автоматизации пакетн
 - `repo-unbind` / `repo-delete` — отключение базы от хранилища и удаление файлового хранилища.
 - `list-extensions` / `check-extension` / `delete-extension` — список, проверка и удаление расширений.
 - `update-db` — применение загруженной конфигурации к базе данных.
+- `checksum` — контрольная сумма `.cf`/`.cfe` через `ibcmd config checksum` (платформа 8.5.4+), без информационной базы.
 - `install-skill` — установка и проверка Agent Skill у агентов.
 - Пакет в PyPI: `pipx install onec-ops`.
 

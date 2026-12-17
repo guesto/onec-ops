@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 import pytest
@@ -156,6 +157,25 @@ def test_load_cf(ws):
         pytest.xfail("известная ошибка 8.5.4.2072 под Linux: SIGSEGV на .cf из 8.5.4")
     assert result.returncode == 0, result.explain()
     ws.done.add("load_cf")
+
+
+def test_checksum(ws, assets):
+    """ibcmd config checksum: 8.5.4+ считает .cf/.cfe, старше — отказ до запуска."""
+    cf = asset(assets, "base.cf")
+    result = ws.run("checksum", "checksum", "--file", str(cf))
+    if ws.version[:3] >= (8, 5, 4):
+        assert result.returncode == 0, result.explain()
+        hashes = [
+            line.strip()
+            for line in result.stdout.splitlines()
+            if re.fullmatch(r"[0-9a-fA-F]{64}", line.strip())
+        ]
+        assert hashes, f"в выводе нет контрольной суммы: {result.stdout!r}"
+        ws.done.add("checksum")
+        ok(ws, "checksum_cfe", "checksum", "--file", str(asset(assets, "test.cfe")))
+    else:
+        assert result.returncode == 1, result.explain()
+        assert "8.5.4" in result.output, result.explain()
 
 
 # --- Бэкап ----------------------------------------------------------------------
