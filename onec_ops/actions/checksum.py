@@ -4,37 +4,28 @@ from __future__ import annotations
 
 import argparse
 import logging
-import os
 import re
-import signal
-import subprocess
-import sys
 from pathlib import Path
 
-from onec_ops.lib.config import ibcmd_path, load_config, platform_version, resolve_platform
-from onec_ops.lib.exceptions import OneCFailed, OneCOpsError, PlatformNotFound
+from onec_ops.lib.exceptions import OneCOpsError
+from onec_ops.lib.ibcmd import (
+    ibcmd_tool,
+    require_no_ib_platform,
+    resolve_tool_platform,
+    run_ibcmd,
+)
 from onec_ops.lib.runner import RunContext
 
 from .base import Action
 
 logger = logging.getLogger(__name__)
 
-# ibcmd config checksum появился в 8.5.4: на 8.5.1 и 8.3.27 ibcmd отвечает
-# «Указана неполная команда» с кодом 2.
-_MIN_VERSION = (8, 5, 4)
 _HASH_LINE = re.compile(r"^\s*([0-9a-fA-F]{64})\s*$")
 _CRASH_HINT = (
     "ibcmd аварийно завершился ({signal}). Так ведёт себя ibcmd config checksum "
     "на файлах .epf/.erf в 8.5.4 под Linux (проверено на 8.5.4.2072): на .cf и .cfe "
     "работает. Это ошибка платформы, а не onec-ops."
 )
-
-
-def _signal_name(returncode: int) -> str:
-    try:
-        return signal.Signals(-returncode).name
-    except ValueError:
-        return f"сигнал {-returncode}"
 
 
 class ChecksumAction(Action):
@@ -55,16 +46,7 @@ class ChecksumAction(Action):
 
     def validate(self, ns: argparse.Namespace) -> None:
         """Проверяет входной файл и отсутствие параметров ИБ."""
-        if (
-            getattr(ns, "ib", None) is not None
-            or getattr(ns, "ib_user", None) is not None
-            or getattr(ns, "ib_password", None) is not None
-            or getattr(ns, "os_auth", False)
-        ):
-            raise OneCOpsError(
-                "--ib / --ib-user / --ib-password / --os-auth неприменимы к checksum: "
-                "команда работает с файлом, без информационной базы."
-            )
+        self.reject_ib_arguments(ns)
         if ns.file is None:
             raise OneCOpsError("Обязательно укажите --file.")
         path = Path(ns.file)
@@ -83,60 +65,16 @@ class ChecksumAction(Action):
 
     def execute(self, ns: argparse.Namespace) -> None:
         """Запускает ibcmd config checksum и печатает сумму в stdout."""
-        config = load_config(getattr(ns, "config", None))
-        platform = resolve_platform(getattr(ns, "platform", None), config)
-        version = platform_version(platform)
-        if version is not None and version[:3] < _MIN_VERSION:
-            shown = ".".join(map(str, version))
-            raise OneCOpsError(
-                f"ibcmd config checksum появился в платформе 8.5.4, выбрана {shown}: "
-                "ibcmd ответил бы «Указана неполная команда». Укажите платформу "
-                "8.5.4+ через --platform."
-            )
-        tool = ibcmd_path(platform)
-        if not tool.is_file() or (sys.platform != "win32" and not os.access(tool, os.X_OK)):
-            raise PlatformNotFound(f"ibcmd не найден или не исполняем рядом с платформой: {tool}")
+        platform = resolve_tool_platform(ns)
+        require_no_ib_platform(platform, "ibcmd config checksum")
+        tool = ibcmd_tool(platform)
         command = [str(tool), "config", "checksum", str(Path(ns.file).resolve())]
-        logger.info("Команда ibcmd: %s", command)
         if getattr(ns, "dry_run", False):
+            logger.info("Команда ibcmd: %s", command)
             logger.info("Dry-run: запуск ibcmd пропущен")
             return
         timeout = getattr(ns, "timeout", None) or self.default_timeout
-        try:
-            result = subprocess.run(
-                command,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired as error:
-            raise OneCFailed(
-                f"ibcmd не завершился за {timeout} секунд.",
-                returncode=-1,
-                command=command,
-                stderr=str(error),
-            ) from error
-        except OSError as error:
-            raise OneCFailed(
-                f"Не удалось запустить ibcmd: {error}",
-                returncode=-1,
-                command=command,
-                stderr=str(error),
-            ) from error
-        if result.returncode != 0:
-            message = f"ibcmd завершился с ненулевым кодом: {result.returncode}"
-            if result.returncode < 0:
-                message = _CRASH_HINT.format(signal=_signal_name(result.returncode))
-            details = (result.stderr or result.stdout or "").strip()
-            raise OneCFailed(
-                f"{message}\n{details}" if details else message,
-                returncode=result.returncode,
-                command=command,
-                stderr=result.stderr,
-            )
+        result = run_ibcmd(command, timeout, crash_hint=_CRASH_HINT)
         for line in result.stdout.splitlines():
             match = _HASH_LINE.match(line)
             if match:

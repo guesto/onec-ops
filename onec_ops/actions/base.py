@@ -51,6 +51,19 @@ class Action(ABC):
                 "используйте --ib-user / --ib-password."
             )
 
+    def reject_ib_arguments(self, ns: argparse.Namespace) -> None:
+        """Отклоняет --ib и параметры входа для команд без информационной базы."""
+        if (
+            getattr(ns, "ib", None) is not None
+            or getattr(ns, "ib_user", None) is not None
+            or getattr(ns, "ib_password", None) is not None
+            or getattr(ns, "os_auth", False)
+        ):
+            raise OneCOpsError(
+                f"--ib / --ib-user / --ib-password / --os-auth неприменимы к {self.name}: "
+                "команда работает без информационной базы."
+            )
+
     def ib_auth_args(self, ns: argparse.Namespace) -> list[str]:
         """Возвращает ключи входа в ИБ: /WA+ (аутентификация ОС) или /N и /P."""
         if not self.requires_ib:

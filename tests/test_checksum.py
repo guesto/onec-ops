@@ -30,7 +30,7 @@ def _make_platform(tmp_path, mocker, version_dir: str, with_ibcmd: bool = True):
         tool = directory / "ibcmd"
         tool.touch()
         tool.chmod(0o755)
-    mocker.patch("onec_ops.actions.checksum.resolve_platform", return_value=directory / "1cv8")
+    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=directory / "1cv8")
     return directory / "1cv8"
 
 
@@ -41,7 +41,7 @@ def platform_854(tmp_path, mocker):
 
 @pytest.fixture
 def run(mocker):
-    return mocker.patch("onec_ops.actions.checksum.subprocess.run")
+    return mocker.patch("onec_ops.lib.ibcmd.subprocess.run")
 
 
 def _ns(cf, *args):
@@ -121,7 +121,7 @@ def test_execute_unknown_version_runs(cf, tmp_path, mocker, run, capsys):
     tool = tmp_path / "ibcmd"
     tool.touch()
     tool.chmod(0o755)
-    mocker.patch("onec_ops.actions.checksum.resolve_platform", return_value=tmp_path / "1cv8")
+    mocker.patch("onec_ops.lib.ibcmd.resolve_platform", return_value=tmp_path / "1cv8")
     run.return_value = _completed(stdout=HASH)
     ChecksumAction().execute(_ns(cf))
     assert capsys.readouterr().out.strip() == HASH
