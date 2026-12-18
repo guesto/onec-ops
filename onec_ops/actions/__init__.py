@@ -7,6 +7,7 @@ from .build_cf import BuildCfAction
 from .check_extension import CheckExtensionAction
 from .check_modules import CheckConfigAction, CheckModulesAction
 from .checksum import ChecksumAction
+from .clean_cache import CleanCacheAction
 from .create_ib_file import CreateIbFileAction
 from .delete_extension import DeleteExtensionAction
 from .dump_cf import DumpCfAction
@@ -61,4 +62,5 @@ def get_actions() -> list[Action]:
         ChecksumAction(),
         UnpackCfAction(),
         BuildCfAction(),
+        CleanCacheAction(),
     ]
