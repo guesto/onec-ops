@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 from pathlib import Path
 
@@ -141,3 +142,25 @@ def test_cli_old_platform_returns_1(cf, tmp_path, mocker, run):
     _make_platform(tmp_path, mocker, "8.3.27.2490")
     assert main(["unpack-cf", "--from", str(cf), "--to", str(tmp_path / "xml")]) == 1
     run.assert_not_called()
+
+
+# --threads
+
+
+def test_execute_threads_passed(cf, platform_854, run, tmp_path):
+    run.return_value = _completed(stdout="[INFO] ок\n")
+    target = tmp_path / "xml"
+    ns = _ns(cf, target, "--threads", "4")
+    UnpackCfAction().validate(ns)
+    UnpackCfAction().execute(ns)
+    command = run.call_args.args[0]
+    assert "--threads=4" in command
+
+
+def test_threads_parser_requires_positive_int(cf, tmp_path):
+    parser = argparse.ArgumentParser()
+    UnpackCfAction().add_arguments(parser)
+    for bad in ("0", "-1", "abc"):
+        with pytest.raises(SystemExit) as err:
+            parser.parse_args(["--from", str(cf), "--to", str(tmp_path / "xml"), "--threads", bad])
+        assert err.value.code == 2

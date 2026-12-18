@@ -7,6 +7,7 @@ import logging
 import os
 from pathlib import Path
 
+from onec_ops.lib.argtypes import positive_int
 from onec_ops.lib.config import platform_version
 from onec_ops.lib.exceptions import OneCOpsError
 from onec_ops.lib.runner import RunContext
@@ -29,17 +30,6 @@ _NO_FORMAT_SINCE = (8, 5, 4)
 # На 8.5.1 и 8.3.27 1С отвечает «Ключ -jobCount может использоваться только
 # совместно с ключем выгрузки на сервере».
 _JOBS_SINCE = (8, 5, 4)
-
-
-def _positive_int(value: str) -> int:
-    """Тип argparse для --jobs: целое число ≥ 1 (иначе ошибка использования, код 2)."""
-    try:
-        number = int(value)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"ожидается целое число: {value}") from None
-    if number < 1:
-        raise argparse.ArgumentTypeError(f"ожидается целое число ≥ 1: {value}")
-    return number
 
 
 def jobs_args(ns: argparse.Namespace, ctx: RunContext) -> list[str]:
@@ -98,7 +88,7 @@ class DumpConfigAction(Action):
         )
         parser.add_argument(
             "--jobs",
-            type=_positive_int,
+            type=positive_int,
             help="Многопоточная выгрузка: число потоков (только платформа 8.5.4+)",
         )
         parser.add_argument("--extension", help="Имя расширения конфигурации")

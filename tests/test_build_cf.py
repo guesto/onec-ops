@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 from pathlib import Path
 
@@ -134,3 +135,27 @@ def test_cli_old_platform_returns_1(xml_dir, tmp_path, mocker, run):
     _make_platform(tmp_path, mocker, "8.5.1.1621")
     assert main(["build-cf", "--from", str(xml_dir), "--to", str(tmp_path / "r.cf")]) == 1
     run.assert_not_called()
+
+
+# --threads
+
+
+def test_execute_threads_passed(xml_dir, platform_854, run, tmp_path):
+    run.return_value = _completed(stdout="[INFO] ок\n")
+    target = tmp_path / "rebuilt.cf"
+    ns = _ns(xml_dir, target, "--threads", "4")
+    BuildCfAction().validate(ns)
+    BuildCfAction().execute(ns)
+    command = run.call_args.args[0]
+    assert "--threads=4" in command
+
+
+def test_threads_parser_requires_positive_int(xml_dir, tmp_path):
+    parser = argparse.ArgumentParser()
+    BuildCfAction().add_arguments(parser)
+    for bad in ("0", "-1", "abc"):
+        with pytest.raises(SystemExit) as err:
+            parser.parse_args(
+                ["--from", str(xml_dir), "--to", str(tmp_path / "r.cf"), "--threads", bad]
+            )
+        assert err.value.code == 2
