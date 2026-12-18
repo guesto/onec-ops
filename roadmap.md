@@ -581,6 +581,9 @@ CI Linux и Windows, Python 3.11–3.14 — PASS.
   `/ConfigurationRepositoryP` и 1С их игнорировала.
 - [#54](https://github.com/guesto/onec-ops/issues/54) `unpack-cf` / `build-cf`:
   `--threads N` (паритет с `dump-config --jobs`) — кандидат в 1.2.0.
+- [#58](https://github.com/guesto/onec-ops/issues/58) `clean-cache`: очистка
+  пользовательского кэша клиента 1С (конкретная база через `--ib` или все
+  базы) — файловая операция без платформы и лицензии.
 - [#55](https://github.com/guesto/onec-ops/issues/55) `checksum` для `.epf`/`.erf` —
   заблокировано багом платформы ([#53](https://github.com/guesto/onec-ops/issues/53)).
 - Проверки после 1.1.0: ~~[#51](https://github.com/guesto/onec-ops/issues/51)
