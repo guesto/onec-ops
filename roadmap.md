@@ -559,9 +559,10 @@ v0.4.0, v0.5.0, v0.5.1, v0.5.2, v0.5.3, v0.6.0, v0.7.0, v0.8.0, v0.8.1, v0.8.2, 
   отказ до запуска.
 
 Живые тесты (2026-12-17, Linux): 8.3.27.2490, 8.5.1.1621, 8.5.4.2072 —
-шаги 1.1.0 PASS (на до-8.5.4 — корректные отказы). Unit: 946 passed,
-покрытие 97.9%; CI Linux и Windows, Python 3.11–3.14 — PASS. Полный прогон
-живых тестов на Windows для 1.1.0 не выполнялся.
+шаги 1.1.0 PASS (на до-8.5.4 — корректные отказы). Windows 11
+(2026-12-17, повторный прогон): те же платформы — 111 passed, 9 skipped,
+все шаги PASS, кроме `run_epf` (SKIP). Unit: 946 passed, покрытие 97.9%;
+CI Linux и Windows, Python 3.11–3.14 — PASS.
 
 Ограничение платформы (не issue onec-ops): `load-cf` на 8.5.4.2072
 (Linux) — SIGSEGV (код −11) на `.cf`, выгруженном 8.5.4; `.cf` из 8.5.1
@@ -582,8 +583,10 @@ v0.4.0, v0.5.0, v0.5.1, v0.5.2, v0.5.3, v0.6.0, v0.7.0, v0.8.0, v0.8.1, v0.8.2, 
   `--threads N` (паритет с `dump-config --jobs`) — кандидат в 1.2.0.
 - [#55](https://github.com/guesto/onec-ops/issues/55) `checksum` для `.epf`/`.erf` —
   заблокировано багом платформы ([#53](https://github.com/guesto/onec-ops/issues/53)).
-- Проверки после 1.1.0: [#51](https://github.com/guesto/onec-ops/issues/51)
-  живые тесты на Windows-стенде, [#52](https://github.com/guesto/onec-ops/issues/52)
+- Проверки после 1.1.0: ~~[#51](https://github.com/guesto/onec-ops/issues/51)
+  живые тесты на Windows-стенде~~ — выполнено (2026-12-17: 111 passed,
+  9 skipped, все шаги PASS на трёх платформах);
+  [#52](https://github.com/guesto/onec-ops/issues/52)
   семантика `/DisableExtensions` вживую.
 - Стенды: [#56](https://github.com/guesto/onec-ops/issues/56) серверные ИБ на
   MS SQL, [#57](https://github.com/guesto/onec-ops/issues/57) `--os-auth` вживую.
