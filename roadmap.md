@@ -602,6 +602,11 @@ Unit: 971 passed, покрытие 96.8%; CI Linux и Windows, Python 3.11–3.1
   `/ConfigurationRepositoryP` и 1С их игнорировала.
 - [#55](https://github.com/guesto/onec-ops/issues/55) `checksum` для `.epf`/`.erf` —
   заблокировано багом платформы ([#53](https://github.com/guesto/onec-ops/issues/53)).
+- [#60](https://github.com/guesto/onec-ops/issues/60) `references/workflows.md`:
+  сценарий разработки и доработки конфигурации через XML (скелет `.cf` →
+  правка метаданных → частичный `load-config` → проверка), без полного
+  учебника метаданных. По мотивам ускорения 40 мин → 4 мин на задаче
+  из статьи на guesto.ru.
 - Проверки: [#52](https://github.com/guesto/onec-ops/issues/52)
   семантика `/DisableExtensions` вживую; шаг `clean_cache` на Windows-стенде.
 - Стенды: [#56](https://github.com/guesto/onec-ops/issues/56) серверные ИБ на
