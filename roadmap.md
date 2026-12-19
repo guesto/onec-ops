@@ -11,9 +11,9 @@ CLI-утилита и Agent Skill для автоматизации пакетн
 
 ## Состояние
 
-**Текущий релиз:** v1.1.0.
+**Текущий релиз:** v1.2.0.
 **Завершённые:** v0.1.0, v0.2.0, v0.2.1, v0.2.2, v0.2.3, v0.3.0,
-v0.4.0, v0.5.0, v0.5.1, v0.5.2, v0.5.3, v0.6.0, v0.7.0, v0.8.0, v0.8.1, v0.8.2, v0.8.3, v0.8.4, v0.9.0, v0.9.1, v0.9.2, v0.9.3, v0.9.4, v0.9.5, v0.10.0, v0.11.0, v0.11.1, v0.12.0, v0.12.1, v0.12.2, v0.13.0, v1.0.0rc1, v1.0.0, v1.1.0.
+v0.4.0, v0.5.0, v0.5.1, v0.5.2, v0.5.3, v0.6.0, v0.7.0, v0.8.0, v0.8.1, v0.8.2, v0.8.3, v0.8.4, v0.9.0, v0.9.1, v0.9.2, v0.9.3, v0.9.4, v0.9.5, v0.10.0, v0.11.0, v0.11.1, v0.12.0, v0.12.1, v0.12.2, v0.13.0, v1.0.0rc1, v1.0.0, v1.1.0, v1.2.0.
 **Следующий релиз:** не запланирован.
 
 ---
@@ -569,6 +569,27 @@ CI Linux и Windows, Python 3.11–3.14 — PASS.
 загружается, ручной запуск падает так же. Обход — XML или `.dt`;
 распознаётся с v0.13.0 (имя сигнала и обход). Issue не заведён.
 
+### v1.2.0 — clean-cache и --threads [ГОТОВО]
+
+**Дата:** 2026-12-19. ТЗ: [docs/v1.2.0.md](docs/v1.2.0.md), заметки к релизу:
+[release-notes-1.2.0.md](release-notes-1.2.0.md). Тег v1.2.0, пакет в PyPI.
+Интерфейс 1.1.0 не менялся — только добавления.
+
+- [x] [#58](https://github.com/guesto/onec-ops/issues/58) `clean-cache`:
+  очистка пользовательского кэша клиента 1С — всех баз или одной (`--ib`,
+  GUID из `ibases.v8i`). Только GUID-каталоги кэша: `conf` (лицензии),
+  `standalone-server`, `*.pfl` и `ibases.v8i` не трогает. Отказ при
+  запущенных клиентах (`--force` продолжает), `Y` / `--force --yes`,
+  `--dry-run`. Платформа и лицензия не нужны.
+- [x] [#54](https://github.com/guesto/onec-ops/issues/54) `unpack-cf` /
+  `build-cf`: `--threads N` — многопоточная конвертация через ibcmd.
+  `positive_int` вынесен в `lib/argtypes`.
+
+Живые тесты (2026-12-18, Linux): шаг `clean_cache` PASS на 8.3.27.2490,
+8.5.1.1621, 8.5.4.2072; реальная чистка одной базы на живом профиле.
+Unit: 971 passed, покрытие 96.8%; CI Linux и Windows, Python 3.11–3.14.
+Полный набор 1.2.0 на Windows живьём не запускался (см. docs/v1.2.0.md).
+
 ---
 
 ## Планируемые релизы
@@ -579,18 +600,10 @@ CI Linux и Windows, Python 3.11–3.14 — PASS.
   (#27): «Конфигурация не пустая!» возникало на любой непустой базе, потому что
   ключи `-forceReplaceCfg` и `-forceBindAlreadyBindedUser` стояли после
   `/ConfigurationRepositoryP` и 1С их игнорировала.
-- [#54](https://github.com/guesto/onec-ops/issues/54) `unpack-cf` / `build-cf`:
-  `--threads N` (паритет с `dump-config --jobs`) — кандидат в 1.2.0.
-- [#58](https://github.com/guesto/onec-ops/issues/58) `clean-cache`: очистка
-  пользовательского кэша клиента 1С (конкретная база через `--ib` или все
-  базы) — файловая операция без платформы и лицензии.
 - [#55](https://github.com/guesto/onec-ops/issues/55) `checksum` для `.epf`/`.erf` —
   заблокировано багом платформы ([#53](https://github.com/guesto/onec-ops/issues/53)).
-- Проверки после 1.1.0: ~~[#51](https://github.com/guesto/onec-ops/issues/51)
-  живые тесты на Windows-стенде~~ — выполнено (2026-12-17: 111 passed,
-  9 skipped, все шаги PASS на трёх платформах);
-  [#52](https://github.com/guesto/onec-ops/issues/52)
-  семантика `/DisableExtensions` вживую.
+- Проверки: [#52](https://github.com/guesto/onec-ops/issues/52)
+  семантика `/DisableExtensions` вживую; шаг `clean_cache` на Windows-стенде.
 - Стенды: [#56](https://github.com/guesto/onec-ops/issues/56) серверные ИБ на
   MS SQL, [#57](https://github.com/guesto/onec-ops/issues/57) `--os-auth` вживую.
 

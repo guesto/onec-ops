@@ -1,6 +1,6 @@
 [project]
 name = "onec-ops"
-version = "1.1.0"
+version = "1.2.0"
 description = "CLI-утилита и Agent Skill для пакетных операций 1С:Предприятие"
 readme = "README.md"
 requires-python = ">=3.11"
