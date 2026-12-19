@@ -217,6 +217,22 @@ def test_convert_cf(ws, assets):
         assert "8.5.4" in result.output, result.explain()
 
 
+def test_clean_cache(ws):
+    """Чистка пользовательского кэша клиента: dry-run и отказ для неизвестной базы."""
+    result = ws.run("clean_cache", "clean-cache", "--dry-run")
+    assert result.returncode == 0, result.explain()
+    ws.done.add("clean_cache")
+    result = ws.run(
+        "clean_cache_unknown",
+        "clean-cache",
+        "--ib",
+        str(ws.root / "no-such-ib"),
+        "--yes",
+    )
+    assert result.returncode == 1, result.explain()
+    assert "не найдена в списке баз" in result.output, result.explain()
+
+
 # --- Бэкап ----------------------------------------------------------------------
 
 

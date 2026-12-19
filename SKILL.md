@@ -25,8 +25,7 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
    `onec-ops dump-dt --ib ... --to ...`.
 3. `--yes` и `--force --yes` пропускают подтверждение — передавай их,
    только если пользователь явно попросил выполнить без вопросов.
-4. Не уверен в аргументах — сначала `--dry-run`: он показывает команду
-   1С и не запускает её.
+4. Не уверен в аргументах — сначала `--dry-run`: показывает команду без запуска.
 5. Пароли не повторяй в ответах; неизвестные учётные данные спроси у пользователя.
 
 ## Дисплей: ЗАПРЕЩЕНО
@@ -57,6 +56,7 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
 | Расширение → `.cfe` | `onec-ops dump-cf --ib IB --to ext.cfe --extension Имя` |
 | `.cfe` → расширение | `onec-ops load-cf --ib IB --from ext.cfe --extension Имя --update-db-cfg` |
 | Контрольная сумма .cf/.cfe (8.5.4+) | `onec-ops checksum --file FILE` |
+| Почистить кэш клиента 1С (все базы или `--ib`) | `onec-ops clean-cache` |
 | Применить загруженную конфигурацию к БД (разрушает) | `onec-ops update-db --ib IB` |
 | Список расширений | `onec-ops list-extensions --ib IB` |
 | Можно ли применить расширение | `onec-ops check-extension --ib IB --extension Имя` |
@@ -86,7 +86,7 @@ CLI `onec-ops` запускает толстый клиент `1cv8` в паке
   `ibcmd config checksum` (платформа 8.5.4+; на .epf/.erf ibcmd падает —
   ошибка платформы, см. troubleshooting).
 - `onec-ops unpack-cf` / `onec-ops build-cf` конвертируют `.cf`/`.cfe` ↔ XML
-  через ibcmd без информационной базы (платформа 8.5.4+).
+  через ibcmd без информационной базы (платформа 8.5.4+; есть `--threads N`).
 - `open-enterprise` и `run-epf` принимают `--disable-all-extensions` и
   `--disable-extension Имя` (ключ `/DisableExtensions`, платформа 8.3.27+).
 - Без `--update-db-cfg` загрузка не применяется к БД — тогда `update-db` (удаляет убранные из конфигурации объекты с данными).

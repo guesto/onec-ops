@@ -1351,6 +1351,7 @@ onec-ops unpack-cf --from PATH --to DIR
 ```text
 --from PATH     Файл .cf или .cfe (обязательный)
 --to DIR        Каталог для XML; создаётся, включая родительские каталоги
+--threads N     Число потоков ibcmd, ≥ 1 (по умолчанию — число логических ядер)
 ```
 
 ### Поведение
@@ -1366,6 +1367,7 @@ onec-ops unpack-cf --from PATH --to DIR
 ```sh
 onec-ops unpack-cf --from ./build/base.cf --to ./xml
 onec-ops unpack-cf --from ./build/ext.cfe --to ./xml-ext
+onec-ops unpack-cf --from ./build/base.cf --to ./xml --threads 8
 ```
 
 ## build-cf
@@ -1385,6 +1387,7 @@ onec-ops build-cf --from DIR --to PATH
 ```text
 --from DIR      Каталог (или архив) с XML конфигурации (обязательный)
 --to PATH       Файл .cf или .cfe (обязательный)
+--threads N     Число потоков ibcmd, ≥ 1 (по умолчанию — число логических ядер)
 ```
 
 ### Поведение
@@ -1397,6 +1400,54 @@ onec-ops build-cf --from DIR --to PATH
 ```sh
 onec-ops build-cf --from ./xml --to ./build/base.cf
 onec-ops build-cf --from ./xml-ext --to ./build/ext.cfe
+onec-ops build-cf --from ./xml --to ./build/base.cf --threads 8
+```
+
+## clean-cache
+
+Удаляет каталоги пользовательского кэша клиента 1С — стандартное лечение
+«глюков клиента» после динамических обновлений конфигурации. Платформа,
+лицензия и дисплей не нужны: команда работает с файлами профиля
+пользователя и 1С не запускает.
+
+### Синтаксис
+
+```sh
+onec-ops clean-cache [--ib IB] [--force] [--yes] [--dry-run]
+```
+
+### Параметры
+
+```text
+--ib IB       Только кэш этой базы (файловая — путь; серверная — сервер/имя
+              или Srvr=…;Ref=…;). Без --ib — кэш всех баз
+--force       Чистить, даже если запущены клиенты 1С
+--yes         Удалить без подтверждения (для CI)
+--dry-run     Показать, что будет удалено, без удаления
+```
+
+### Поведение
+
+1. Чистятся только каталоги кэша — подкаталоги с GUID баз в корне кэша
+   (Windows: `%LOCALAPPDATA%\1C\1cv8\`, Linux: `~/.1cv8/1C/1cv8/`). GUID базы
+   при `--ib` берётся из `ibases.v8i` (Windows: `%APPDATA%\1C\1CEStart\`,
+   Linux: `~/.1C/1cestart/`); совпадение — по пути файловой ИБ или
+   серверу/имени серверной.
+2. Не трогает ничего, кроме GUID-каталогов: `conf` (там могут лежать
+   файлы лицензий), `standalone-server`, настройки `*.pfl`, список баз
+   `ibases.v8i`. Данные баз не пострадают — кэш клиент пересоздаст.
+3. Запущенные процессы клиента (`1cv8`, `1cv8c`) — отказ с подсказкой
+   закрыть клиентов; `--force` продолжает. В неинтерактивной среде нужны
+   `--force --yes`.
+4. Кэш выбранной базы может отсутствовать — это не ошибка. Неизвестная
+   `--ib` — ошибка со списком зарегистрированных баз.
+5. `--ib-user` / `--ib-password` / `--os-auth` неприменимы: к базе команда
+   не подключается.
+
+```sh
+onec-ops clean-cache --dry-run
+onec-ops clean-cache --ib ./base1c
+onec-ops clean-cache --force --yes
 ```
 
 ## install-skill

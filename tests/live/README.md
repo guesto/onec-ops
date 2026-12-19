@@ -98,7 +98,8 @@ Add-Content -Encoding utf8 "C:\Program Files\1cv8\conf\conf.cfg" "`r`nDisableUns
 `--format plain` (на 8.5.4 — отказ), `dump-config --jobs` (на платформах до
 8.5.4 — отказ), `check-modules`, `check-config`, `update-db`,
 `dump-cf` / `load-cf`, `checksum` и `unpack-cf` / `build-cf` (ibcmd; на
-платформах до 8.5.4 — отказ), `dump-dt` / `restore-dt`, расширения,
+платформах до 8.5.4 — отказ), `clean-cache` (dry-run и отказ для неизвестной
+базы; платформа не нужна), `dump-dt` / `restore-dt`, расширения,
 `dump-epf` / `load-epf` / `run-epf`, файловое хранилище от `repo-create` до
 `repo-delete`. Если шаг не прошёл, зависящие от него пропускаются.
 

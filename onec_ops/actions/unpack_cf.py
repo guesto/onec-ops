@@ -6,6 +6,7 @@ import argparse
 import logging
 from pathlib import Path
 
+from onec_ops.lib.argtypes import positive_int
 from onec_ops.lib.exceptions import OneCOpsError
 from onec_ops.lib.ibcmd import (
     ibcmd_tool,
@@ -43,6 +44,11 @@ class UnpackCfAction(Action):
             help="Файл .cf или .cfe",
         )
         parser.add_argument("--to", type=Path, required=True, help="Каталог для XML")
+        parser.add_argument(
+            "--threads",
+            type=positive_int,
+            help="Число потоков ibcmd (по умолчанию — число логических ядер)",
+        )
 
     def validate(self, ns: argparse.Namespace) -> None:
         """Проверяет файл и каталог выгрузки."""
@@ -82,6 +88,8 @@ class UnpackCfAction(Action):
             f"--file={Path(ns.from_).resolve()}",
             str(target),
         ]
+        if ns.threads:
+            command.append(f"--threads={ns.threads}")
         if getattr(ns, "dry_run", False):
             logger.info("Команда ibcmd: %s", command)
             logger.info("Dry-run: запуск ibcmd пропущен")
